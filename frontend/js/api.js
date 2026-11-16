@@ -1,6 +1,6 @@
 /**
  * UniTogether - Frontend API Client
- * Seamless connection to SQLite Backend & Vercel Serverless API
+ * Seamless connection to SQLite Backend & Express REST API
  */
 
 const ApiClient = (function () {
@@ -35,9 +35,19 @@ const ApiClient = (function () {
     const url = `${API_BASE}${endpoint}`;
     try {
       const res = await fetch(url, options);
-      const data = await res.json();
+      let data;
+      try {
+        data = await res.json();
+      } catch (jsonErr) {
+        data = {};
+      }
+
       if (!res.ok) {
-        throw new Error(data.error || `Request failed with status ${res.status}`);
+        const errorMsg = (data && (data.message || data.error)) || `Request failed with status ${res.status}`;
+        const err = new Error(errorMsg);
+        err.status = res.status;
+        err.data = data;
+        throw err;
       }
       return data;
     } catch (err) {
@@ -182,7 +192,7 @@ const ApiClient = (function () {
       if (user && user.uuid && !roomData.host_uuid) {
         roomData.host_uuid = user.uuid;
       }
-      if (user && user.name && (!roomData.host_name || roomData.host_name === 'Yasaru' || roomData.host_name === 'Guest Host')) {
+      if (user && user.name && (!roomData.host_name || roomData.host_name === 'Hashen Yasaru' || roomData.host_name === 'Yasaru' || roomData.host_name === 'Guest Host')) {
         roomData.host_name = user.name;
       }
       return request('/rooms', {

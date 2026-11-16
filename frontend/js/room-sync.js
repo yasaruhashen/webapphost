@@ -216,7 +216,12 @@ document.addEventListener('DOMContentLoaded', async () => {
     window.history.replaceState(null, '', newUrl);
   }
 
-  if (roomParam.includes('youtube.com') || roomParam.includes('youtu.be') || roomParam.includes('.m3u8') || roomParam.includes('.mp4') || roomParam.startsWith('http')) {
+  const normalizedRoomCode = typeof window.normalizeRoomCodeOrLink === 'function'
+    ? window.normalizeRoomCodeOrLink(roomParam)
+    : '';
+  if (normalizedRoomCode) {
+    roomParam = normalizedRoomCode;
+  } else if (roomParam.includes('youtube.com') || roomParam.includes('youtu.be') || roomParam.includes('.m3u8') || roomParam.includes('.mp4') || roomParam.startsWith('http')) {
     initialUrlOverride = roomParam;
     roomParam = 'UNI-' + Math.floor(1000 + Math.random() * 9000);
     const newUrl = `${window.location.pathname}?room=${roomParam}`;
@@ -226,31 +231,80 @@ document.addEventListener('DOMContentLoaded', async () => {
   RoomSync.initialUrlOverride = initialUrlOverride;
 
   // Setup current user
-  const storedUser = JSON.parse(localStorage.getItem('unitogether_user') || 'null');
+  let storedUser = null;
+  try {
+    storedUser = JSON.parse(localStorage.getItem('unitogether_user') || 'null');
+  } catch (error) {
+    console.warn('[Room] Could not read the saved user session:', error);
+  }
   const deviceUuid = getOrCreateDeviceUUID();
 
   if (storedUser) {
     RoomSync.currentUser = {
       uuid: storedUser.uuid || deviceUuid,
       name: storedUser.name || 'Student',
+      studentId: storedUser.studentId || storedUser.student_id || '',
       isGuest: Boolean(storedUser.isGuest),
       avatar: storedUser.avatar || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=80&q=80'
     };
   } else {
     RoomSync.currentUser = {
       uuid: deviceUuid,
-      name: 'Guest_' + deviceUuid.substr(-4).toUpperCase(),
+      name: '',
+      studentId: '',
       isGuest: true,
       avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=80&q=80'
     };
   }
 
-  // Update navbar user display & room code badge
-  const userBtn = document.getElementById('userBadgeBtn');
-  if (userBtn) {
-    userBtn.textContent = RoomSync.currentUser.name.toUpperCase();
-    userBtn.title = `${RoomSync.currentUser.name} (${RoomSync.currentUser.isGuest ? 'Guest' : 'Student'})`;
+  // Ask for an explicit username and student ID before opening a room connection.
+  const identityRoomCode = document.getElementById('identityRoomCode');
+  if (identityRoomCode) identityRoomCode.textContent = RoomSync.roomCode;
+  const usernameInput = document.getElementById('roomUsernameInput');
+  const studentIdInput = document.getElementById('roomStudentIdInput');
+  if (usernameInput) usernameInput.value = RoomSync.currentUser.name;
+  if (studentIdInput) studentIdInput.value = RoomSync.currentUser.studentId;
+
+  const identityForm = document.getElementById('roomIdentityForm');
+  if (identityForm) {
+    identityForm.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const username = usernameInput.value.trim().slice(0, 32);
+      const studentId = studentIdInput.value.trim().slice(0, 32);
+      if (!username || !studentId) {
+        showSyncToast('Enter both your username and student ID to join.');
+        return;
+      }
+
+      RoomSync.currentUser.name = username;
+      RoomSync.currentUser.studentId = studentId;
+      const savedUser = storedUser && typeof storedUser === 'object' ? storedUser : {
+        uuid: RoomSync.currentUser.uuid,
+        email: `${username.toLowerCase().replace(/[^a-z0-9]+/g, '.')}@guest.unitogether.edu`,
+        isGuest: true,
+        avatar: RoomSync.currentUser.avatar
+      };
+      savedUser.name = username;
+      savedUser.studentId = studentId;
+      localStorage.setItem('unitogether_user', JSON.stringify(savedUser));
+
+      const userBtn = document.getElementById('userBadgeBtn');
+      if (userBtn) {
+        userBtn.textContent = username.toUpperCase();
+        userBtn.title = `${username} (${RoomSync.currentUser.isGuest ? 'Guest' : 'Student'})`;
+      }
+
+      const modalEl = document.getElementById('roomIdentityModal');
+      if (modalEl && typeof bootstrap !== 'undefined' && bootstrap.Modal) {
+        bootstrap.Modal.getOrCreateInstance(modalEl).hide();
+      }
+
+      // Only connect after the required identity has been provided.
+      initSocketConnection();
+      initPeerJS();
+    });
   }
+
   const headerRoomCodeEl = document.getElementById('headerRoomCode');
   if (headerRoomCodeEl) headerRoomCodeEl.textContent = RoomSync.roomCode;
 
@@ -264,14 +318,14 @@ document.addEventListener('DOMContentLoaded', async () => {
   // Initialize Plyr Universal Video Player
   initPlyrPlayer();
 
-  // Connect Socket.io
-  initSocketConnection();
-
-  // Setup PeerJS for WebRTC Mesh
-  initPeerJS();
-
   // Setup UI Listeners (Controls, Modals, Chat, Local File Sync)
   setupUIEventListeners();
+
+  // Keep the identity gate visible until the user submits both required values.
+  const identityModal = document.getElementById('roomIdentityModal');
+  if (identityModal && typeof bootstrap !== 'undefined' && bootstrap.Modal) {
+    bootstrap.Modal.getOrCreateInstance(identityModal).show();
+  }
 });
 
 // ============================================================================
@@ -1198,6 +1252,7 @@ function initSocketConnection() {
       roomCode: RoomSync.roomCode,
       userUuid: RoomSync.currentUser.uuid,
       nickname: RoomSync.currentUser.name,
+      studentId: RoomSync.currentUser.studentId,
       isGuest: RoomSync.currentUser.isGuest,
       peerId: RoomSync.peer ? RoomSync.peer.id : null
     });
@@ -1739,6 +1794,10 @@ function initSocketConnection() {
   socket.on('banned-notice', ({ message }) => {
     alert(message || 'You have been removed from this room.');
     window.location.href = '../index.html';
+  });
+
+  socket.on('error-notice', ({ message }) => {
+    showSyncToast(`⛔ ${message || 'Could not join this room.'}`);
   });
 
   socket.on('kicked-notice', ({ message }) => {
@@ -3665,20 +3724,34 @@ function setupUIEventListeners() {
   async function submitMediaUrl() {
     if (!pasteInput) return;
     const url = pasteInput.value.trim();
-    if (!url) return;
+    if (!url) {
+      showSyncToast('Please paste a video URL first.', 'warning');
+      return;
+    }
     pasteInput.value = '';
 
     showSyncToast('Analyzing video URL...');
-    const meta = await resolveMediaMetadata(url);
+    let meta;
+    try {
+      meta = await resolveMediaMetadata(url);
+    } catch (e) {
+      meta = { url, title: 'Video', mediaType: url.includes('.m3u8') ? 'hls' : 'direct' };
+    }
 
-    RoomSync.socket.emit('playback-control', {
-      action: 'change-media',
-      url: meta.url,
-      title: meta.title,
-      mediaType: meta.mediaType,
-      time: 0
-    });
-    showSyncToast(`Switched stream: "${meta.title}"`);
+    // Always load locally first so playback starts immediately
+    loadMediaSource(meta.url, meta.mediaType, meta.title);
+
+    // Broadcast to room if socket is connected
+    if (RoomSync.socket && RoomSync.socket.connected) {
+      RoomSync.socket.emit('playback-control', {
+        action: 'change-media',
+        url: meta.url,
+        title: meta.title,
+        mediaType: meta.mediaType,
+        time: 0
+      });
+    }
+    showSyncToast(`▶ Playing: "${meta.title}"`);
   }
 
   if (pasteInput) {
@@ -3785,6 +3858,7 @@ function setupUIEventListeners() {
         roomCode: RoomSync.roomCode,
         userUuid: RoomSync.currentUser.uuid,
         nickname: RoomSync.currentUser.name,
+        studentId: RoomSync.currentUser.studentId,
         isGuest: RoomSync.currentUser.isGuest,
         passcode: pin
       });
@@ -3849,6 +3923,23 @@ window.clearChatAttachment = clearChatAttachment;
 
   // Chat send message
   const chatInput = document.getElementById('chatInput');
+  window.toggleChatEmojiPicker = function() {
+    const picker = document.getElementById('chatEmojiPicker');
+    if (!picker || !chatInput || chatInput.disabled) return;
+    picker.classList.toggle('d-none');
+  };
+
+  window.insertChatEmoji = function(emoji) {
+    if (!chatInput || chatInput.disabled) return;
+    const start = Number.isInteger(chatInput.selectionStart) ? chatInput.selectionStart : chatInput.value.length;
+    const end = Number.isInteger(chatInput.selectionEnd) ? chatInput.selectionEnd : start;
+    chatInput.value = `${chatInput.value.slice(0, start)}${emoji}${chatInput.value.slice(end)}`;
+    const caret = start + emoji.length;
+    chatInput.focus();
+    chatInput.setSelectionRange(caret, caret);
+    chatInput.dispatchEvent(new Event('input', { bubbles: true }));
+  };
+
   window.sendMsg = async function() {
     if (!chatInput) return;
     const text = chatInput.value.trim();
@@ -3908,6 +3999,8 @@ window.clearChatAttachment = clearChatAttachment;
         attachment: attachmentObj
       });
     }
+
+    document.getElementById('chatEmojiPicker')?.classList.add('d-none');
   };
 
   // Invite Button -> Copy Room URL
@@ -4105,13 +4198,17 @@ function applyPermissionsUI() {
 
   // Guest Chat permission
   const chatInput = document.getElementById('chatInput');
+  const chatEmojiButton = document.getElementById('btnChatEmoji');
   if (chatInput) {
     if (isGuest && !meta.allowGuestChat) {
       chatInput.placeholder = 'Chat is disabled for guests in this room.';
       chatInput.disabled = true;
+      if (chatEmojiButton) chatEmojiButton.disabled = true;
+      document.getElementById('chatEmojiPicker')?.classList.add('d-none');
     } else {
       chatInput.placeholder = 'Send encrypted message to room...';
       chatInput.disabled = false;
+      if (chatEmojiButton) chatEmojiButton.disabled = false;
     }
   }
 
@@ -4198,7 +4295,7 @@ function appendChatMessage({ senderName, senderAvatar, time, text, attachment, i
           <span class="msg-name">${escapeHtml(senderName)}</span>
           <span class="msg-time">${time || ''}</span>
         </div>
-        ${text ? `<p class="msg-text">${escapeHtml(text)}</p>` : ''}
+        ${text ? `<p class="msg-text">${linkifyChatText(text)}</p>` : ''}
         ${attachmentHtml}
       </div>
     `;
@@ -4355,6 +4452,7 @@ function addMemberToUI(member, targetContainer) {
         <span class="role-pill ${roleClass}">${roleTitle}</span>
         ${isMe ? '<span class="text-muted small" style="font-size:0.68rem;">(You)</span>' : ''}
       </div>
+      <div class="text-muted mt-1" style="font-size:0.68rem;">Student ID: ${escapeHtml(member.studentId || '—')}</div>
       <div class="d-flex align-items-center gap-2 mt-1">
         ${syncBadgeHtml}
         <div class="d-flex align-items-center gap-1 ms-1" style="font-size:0.75rem;">
@@ -4373,6 +4471,38 @@ function addMemberToUI(member, targetContainer) {
 function escapeHtml(str) {
   if (!str) return '';
   return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+function linkifyChatText(text) {
+  const value = String(text || '');
+  const urlPattern = /(https?:\/\/[^\s<>"']+|www\.[^\s<>"']+)/gi;
+  const renderPlainText = (plainText) => escapeHtml(plainText).replace(/\r?\n/g, '<br>');
+  let html = '';
+  let cursor = 0;
+
+  for (const match of value.matchAll(urlPattern)) {
+    const rawUrl = match[0];
+    const urlText = rawUrl.replace(/[.,!?;:]+$/g, '');
+    if (!urlText) continue;
+
+    const start = match.index;
+    const href = /^https?:\/\//i.test(urlText) ? urlText : `https://${urlText}`;
+    let parsedUrl = null;
+    try {
+      parsedUrl = new URL(href);
+    } catch (error) {}
+
+    html += renderPlainText(value.slice(cursor, start));
+    if (parsedUrl && ['http:', 'https:'].includes(parsedUrl.protocol)) {
+      html += `<a class="chat-link" href="${escapeHtml(parsedUrl.href)}" target="_blank" rel="noopener noreferrer">${escapeHtml(urlText)}</a>`;
+    } else {
+      html += renderPlainText(urlText);
+    }
+    html += renderPlainText(rawUrl.slice(urlText.length));
+    cursor = start + rawUrl.length;
+  }
+
+  return html + renderPlainText(value.slice(cursor));
 }
 
 function kickUser(targetUuid, targetName) {
@@ -4747,7 +4877,7 @@ function appendFullscreenChatMessage(senderName, text, isSystem) {
   if (isSystem) {
     item.innerHTML = `<span class="badge bg-secondary bg-opacity-25 text-white-50 small" style="font-size:0.7rem;">${escapeHtml(text)}</span>`;
   } else {
-    item.innerHTML = `<strong class="text-warning">${escapeHtml(senderName)}:</strong> <span class="text-white">${escapeHtml(text)}</span>`;
+    item.innerHTML = `<strong class="text-warning">${escapeHtml(senderName)}:</strong> <span class="text-white">${linkifyChatText(text)}</span>`;
   }
   container.appendChild(item);
   container.scrollTop = container.scrollHeight;

@@ -8,18 +8,13 @@ let dbUrl = process.env.TURSO_DATABASE_URL;
 let dbAuthToken = process.env.TURSO_AUTH_TOKEN;
 
 if (!dbUrl) {
-  if (process.env.VERCEL) {
-    // Vercel serverless functions have write access to /tmp
-    dbUrl = 'file:/tmp/unitogether.db';
-  } else {
-    // Local development: store in backend/data/unitogether.db
-    const dataDir = path.join(__dirname, '..', 'data');
-    if (!fs.existsSync(dataDir)) {
-      fs.mkdirSync(dataDir, { recursive: true });
-    }
-    const dbPath = path.join(dataDir, 'unitogether.db').replace(/\\/g, '/');
-    dbUrl = `file:${dbPath}`;
+  // Local development / Render hosting: store in backend/data/unitogether.db
+  const dataDir = path.join(__dirname, '..', 'data');
+  if (!fs.existsSync(dataDir)) {
+    fs.mkdirSync(dataDir, { recursive: true });
   }
+  const dbPath = path.join(dataDir, 'unitogether.db').replace(/\\/g, '/');
+  dbUrl = `file:${dbPath}`;
 }
 
 console.log(`[Database] Initializing SQLite client with URL: ${dbUrl}`);
@@ -152,22 +147,22 @@ async function initDb() {
     `);
 
     // Seed Demo User if not exists
-    const existingUser = await db.get('SELECT id FROM users WHERE email = ?', ['yasaru@university.ac.lk']);
+    const existingUser = await db.get('SELECT id FROM users WHERE email = ?', ['hashen@university.ac.lk']);
     if (!existingUser) {
       const demoHash = bcrypt.hashSync('student123', 10);
       await db.execute({
         sql: `INSERT INTO users (name, email, password_hash, faculty, role, avatar)
               VALUES (?, ?, ?, ?, ?, ?)`,
         args: [
-          'Yasaru Bandara',
-          'yasaru@university.ac.lk',
+          'Hashen Yasaru',
+          'hashen@university.ac.lk',
           demoHash,
           'Faculty of Computing & Technology',
           'host',
           'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=80&q=80'
         ]
       });
-      console.log('[Database] Seeded demo user: yasaru@university.ac.lk / student123');
+      console.log('[Database] Seeded demo user: hashen@university.ac.lk / student123');
     }
 
     // Seed Demo Room if not exists
@@ -180,8 +175,8 @@ async function initDb() {
           'UNI-8842',
           'CS204: Algorithms & Data Structures - Final Exam Review 🍿',
           'Study Group',
-          'Yasaru Bandara',
-          'yasaru@university.ac.lk',
+          'Hashen Yasaru',
+          'hashen@university.ac.lk',
           1,
           0,
           'https://www.youtube.com/watch?v=MsRSKLbz3ss',
@@ -200,7 +195,7 @@ async function initDb() {
               (?, ?, ?, ?, ?, 3)`,
         args: [
           'UNI-8842', 'Interstellar — Official Trailer', 'https://www.youtube.com/watch?v=MsRSKLbz3ss', '02:34', 'Alex',
-          'UNI-8842', 'Hans Zimmer Live Suite', 'https://www.youtube.com/watch?v=1FhXG01tW28', '04:12', 'Yasaru',
+          'UNI-8842', 'Hans Zimmer Live Suite', 'https://www.youtube.com/watch?v=1FhXG01tW28', '04:12', 'Hashen',
           'UNI-8842', 'Hubble 3D Cosmic Journey', 'https://www.youtube.com/watch?v=2rUtS5qL3lM', '05:45', 'Ramesh'
         ]
       });
@@ -213,7 +208,7 @@ async function initDb() {
               (?, ?, ?, ?),
               (?, ?, ?, ?)`,
         args: [
-          'UNI-8842', 'Yasaru', 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=80&q=80', 'Welcome everyone! Sound is on, let me know if audio volume is too loud for anyone 🍿',
+          'UNI-8842', 'Hashen', 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=80&q=80', 'Welcome everyone! Sound is on, let me know if audio volume is too loud for anyone 🍿',
           'UNI-8842', 'Udith', 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=80&q=80', 'Sound is crystal clear! Hans Zimmer soundtrack always gives chills 🙌',
           'UNI-8842', 'Ramesh', 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=80&q=80', 'I added the Hubble telescope 3D video to the queue right after this one!'
         ]

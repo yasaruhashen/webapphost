@@ -22,7 +22,7 @@
   <!-- Core App Scripts (Loaded first so ApiClient and Socket are always ready) -->
   <script src="/socket.io/socket.io.js"></script>
   <script src="../js/api.js?v=2.6"></script>
-  <script src="../js/app.js?v=2.6"></script>
+  <script src="../js/app.js?v=3.3"></script>
 
   <style>
     *,
@@ -828,12 +828,11 @@
           <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
         </div>
         <div class="modal-body pt-3">
-          <p class="text-muted small">Enter the unique Room Code (e.g. <code>UNI-8842</code>) to enter a classmate's
-            watch party.</p>
+          <p class="text-muted small">Enter a room code (e.g. <code>UNI-8842</code>) or paste a room invite link to join a classmate's watch party.</p>
           <div class="mb-3">
-            <label class="form-label small fw-bold text-muted">Unique Room Code</label>
-            <input type="text" class="form-control rounded-3 text-uppercase fw-bold text-center fs-5"
-              id="inputJoinByCode" placeholder="UNI-8842" maxlength="12">
+            <label class="form-label small fw-bold text-muted">Room Code or Invite Link</label>
+            <input type="text" class="form-control rounded-3 fw-bold text-center fs-5"
+              id="inputJoinByCode" placeholder="Room code or paste invite link" maxlength="2048">
           </div>
         </div>
         <div class="modal-footer border-0 pt-0">
@@ -1195,13 +1194,12 @@
       if (btnJoinByCode) {
         btnJoinByCode.addEventListener('click', () => {
           const input = document.getElementById('inputJoinByCode');
-          let code = input ? input.value.trim().toUpperCase() : '';
+          const code = input && typeof normalizeRoomCodeOrLink === 'function'
+            ? normalizeRoomCodeOrLink(input.value)
+            : '';
           if (!code) {
-            alert('Please enter a room code (e.g. UNI-8842)');
+            alert('Please enter a valid room code or paste a room invite link.');
             return;
-          }
-          if (!code.startsWith('UNI-')) {
-            code = 'UNI-' + code.replace(/[^0-9]/g, '');
           }
           closeModal('joinByCodeModal');
           window.location.href = `room.html?room=${encodeURIComponent(code)}`;
@@ -1370,15 +1368,17 @@
 
     // Global Action Helpers for Room Cards
     function copyRoomLink(roomCode) {
-      const inviteUrl = window.location.origin + '/pages/room.html?room=' + encodeURIComponent(roomCode);
+      const inviteUrl = new URL('room.html', window.location.href);
+      inviteUrl.searchParams.set('room', roomCode);
+      const inviteLink = inviteUrl.href;
       if (navigator.clipboard) {
-        navigator.clipboard.writeText(inviteUrl).then(() => {
-          alert(`Unique Room Invite Link Copied!\n\n${inviteUrl}\n\nShare this link with your classmates to watch and study together!`);
+        navigator.clipboard.writeText(inviteLink).then(() => {
+          alert(`Unique Room Invite Link Copied!\n\n${inviteLink}\n\nShare this link with your classmates to watch and study together!`);
         }).catch(() => {
-          prompt('Copy this room link to invite friends:', inviteUrl);
+          prompt('Copy this room link to invite friends:', inviteLink);
         });
       } else {
-        prompt('Copy this room link to invite friends:', inviteUrl);
+        prompt('Copy this room link to invite friends:', inviteLink);
       }
     }
 

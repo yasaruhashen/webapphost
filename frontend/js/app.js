@@ -41,6 +41,37 @@ function isInsidePagesDir() {
   return p.includes('/pages/') || p.endsWith('/pages') || p.includes('/pages/index.html');
 }
 
+function normalizeRoomCodeOrLink(input) {
+  let candidate = String(input || '').trim();
+  if (!candidate) return '';
+
+  for (let depth = 0; depth < 3; depth++) {
+    const possibleUrl = /^www\./i.test(candidate) ? `https://${candidate}` : candidate;
+    if (/^(?:https?:\/\/|file:\/\/)/i.test(possibleUrl)) {
+      let inviteUrl;
+      try {
+        inviteUrl = new URL(possibleUrl);
+      } catch (error) {
+        return '';
+      }
+
+      const codeFromQuery = inviteUrl.searchParams.get('room') || inviteUrl.searchParams.get('code');
+      const codeFromPath = inviteUrl.pathname.match(/\/(?:room|rooms)\/([a-z0-9-]{3,24})\/?$/i);
+      candidate = String(codeFromQuery || (codeFromPath && codeFromPath[1]) || '').trim().replace(/[.,!?;:]+$/g, '');
+      if (!candidate) return '';
+      continue;
+    }
+
+    if (/^\d{3,8}$/.test(candidate)) candidate = `UNI-${candidate}`;
+    candidate = candidate.toUpperCase();
+    return /^[A-Z0-9-]{3,24}$/.test(candidate) ? candidate : '';
+  }
+
+  return '';
+}
+
+window.normalizeRoomCodeOrLink = normalizeRoomCodeOrLink;
+
 // Retrieve post-login return URL (redirects user back to previous page e.g. home)
 function getPostLoginRedirectUrl() {
   try {
@@ -329,6 +360,12 @@ function initAuthPage() {
         return;
       }
 
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (!emailRegex.test(email)) {
+        showToast('Please enter a valid university email address.', 'warning');
+        return;
+      }
+
       const submitBtn = loginForm.querySelector('button[type="submit"]');
       const originalBtnText = submitBtn ? submitBtn.innerHTML : '';
       if (submitBtn) {
@@ -336,49 +373,36 @@ function initAuthPage() {
         submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Signing in...';
       }
 
-      let authedUser = null;
+      try {
+        if (typeof ApiClient === 'undefined' || !ApiClient.login) {
+          throw new Error('Authentication service is currently unavailable. Please refresh.');
+        }
 
-      // Try Backend SQLite / Vercel API
-      if (typeof ApiClient !== 'undefined' && ApiClient.login) {
-        try {
-          const res = await ApiClient.login(email, pwd);
-          if (res && res.user) {
-            authedUser = res.user;
-          }
-        } catch (err) {
-          console.warn('API Login error, checking if offline or credentials mismatch:', err.message);
-          if (err.message && (err.message.includes('Invalid') || err.message.includes('not found'))) {
-            showToast(err.message, 'danger');
-            if (submitBtn) {
-              submitBtn.disabled = false;
-              submitBtn.innerHTML = originalBtnText;
-            }
-            return;
-          }
+        const res = await ApiClient.login(email, pwd);
+        if (res && res.success && res.user) {
+          AppState.currentUser = res.user;
+          localStorage.setItem('unitogether_user', JSON.stringify(AppState.currentUser));
+          updateNavbarAuth();
+
+          const returnUrl = getPostLoginRedirectUrl();
+          const isHome = returnUrl.toLowerCase().includes('index.html') || returnUrl.endsWith('/') || returnUrl.endsWith('frontend');
+          const displayName = res.user.fullName || res.user.name || 'Student';
+          showToast(`Welcome back, ${displayName}! Returning to ${isHome ? 'Home' : 'Workspace'}...`, 'success');
+          setTimeout(() => {
+            window.location.href = returnUrl;
+          }, 600);
+        } else {
+          throw new Error((res && res.message) || 'Invalid student email or password.');
+        }
+      } catch (err) {
+        console.warn('Login failure:', err);
+        const errorMsg = err.message || 'Invalid student email or password. Please try again.';
+        showToast(errorMsg, 'danger');
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.innerHTML = originalBtnText;
         }
       }
-
-      // Offline / fallback demo user
-      if (!authedUser) {
-        authedUser = {
-          name: email.split('@')[0].replace('.', ' ').replace(/(^\w|\s\w)/g, m => m.toUpperCase()),
-          email: email,
-          role: 'host',
-          avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=80&q=80',
-          isGuest: false
-        };
-      }
-
-      AppState.currentUser = authedUser;
-      localStorage.setItem('unitogether_user', JSON.stringify(AppState.currentUser));
-      updateNavbarAuth();
-
-      const returnUrl = getPostLoginRedirectUrl();
-      const isHome = returnUrl.toLowerCase().includes('index.html') || returnUrl.endsWith('/') || returnUrl.endsWith('frontend');
-      showToast(`Welcome back, ${AppState.currentUser.name}! Returning to ${isHome ? 'Home' : 'Workspace'}...`, 'success');
-      setTimeout(() => {
-        window.location.href = returnUrl;
-      }, 700);
     });
   }
 
@@ -396,6 +420,22 @@ function initAuthPage() {
         return;
       }
 
+      if (name.length < 2) {
+        showToast('Full name must be at least 2 characters long.', 'warning');
+        return;
+      }
+
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (!emailRegex.test(email)) {
+        showToast('Please enter a valid university email address.', 'warning');
+        return;
+      }
+
+      if (pwd.length < 6) {
+        showToast('Password must be at least 6 characters long.', 'warning');
+        return;
+      }
+
       const submitBtn = signupForm.querySelector('button[type="submit"]');
       const originalBtnText = submitBtn ? submitBtn.innerHTML : '';
       if (submitBtn) {
@@ -403,50 +443,35 @@ function initAuthPage() {
         submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Creating account...';
       }
 
-      let authedUser = null;
+      try {
+        if (typeof ApiClient === 'undefined' || !ApiClient.register) {
+          throw new Error('Authentication service is currently unavailable. Please refresh.');
+        }
 
-      // Try Backend SQLite / Vercel API
-      if (typeof ApiClient !== 'undefined' && ApiClient.register) {
-        try {
-          const res = await ApiClient.register(name, email, pwd, faculty);
-          if (res && res.user) {
-            authedUser = res.user;
-          }
-        } catch (err) {
-          console.warn('API Register error, checking if offline or exists:', err.message);
-          if (err.message && err.message.includes('already registered')) {
-            showToast(err.message, 'warning');
-            if (submitBtn) {
-              submitBtn.disabled = false;
-              submitBtn.innerHTML = originalBtnText;
-            }
-            return;
-          }
+        const res = await ApiClient.register(name, email, pwd, faculty);
+        if (res && res.success && res.user) {
+          AppState.currentUser = res.user;
+          localStorage.setItem('unitogether_user', JSON.stringify(AppState.currentUser));
+          updateNavbarAuth();
+
+          const returnUrl = getPostLoginRedirectUrl();
+          const isHome = returnUrl.toLowerCase().includes('index.html') || returnUrl.endsWith('/') || returnUrl.endsWith('frontend');
+          showToast(`Account created successfully! Welcome to UniTogether, ${res.user.fullName || res.user.name}!`, 'success');
+          setTimeout(() => {
+            window.location.href = returnUrl;
+          }, 650);
+        } else {
+          throw new Error((res && res.message) || 'Account creation failed. Please try again.');
+        }
+      } catch (err) {
+        console.warn('Registration failure:', err);
+        const errorMsg = err.message || 'Registration failed. Please check your information.';
+        showToast(errorMsg, 'warning');
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.innerHTML = originalBtnText;
         }
       }
-
-      // Offline / fallback demo user
-      if (!authedUser) {
-        authedUser = {
-          name: name,
-          email: email,
-          faculty: faculty,
-          role: 'host',
-          avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=80&q=80',
-          isGuest: false
-        };
-      }
-
-      AppState.currentUser = authedUser;
-      localStorage.setItem('unitogether_user', JSON.stringify(AppState.currentUser));
-      updateNavbarAuth();
-
-      const returnUrl = getPostLoginRedirectUrl();
-      const isHome = returnUrl.toLowerCase().includes('index.html') || returnUrl.endsWith('/') || returnUrl.endsWith('frontend');
-      showToast(`Account created successfully! Welcome to UniTogether.`, 'success');
-      setTimeout(() => {
-        window.location.href = returnUrl;
-      }, 700);
     });
   }
 
@@ -733,12 +758,24 @@ function initAuthPage() {
   if (guestAccessForm) {
     guestAccessForm.addEventListener('submit', (e) => {
       e.preventDefault();
-      const nickname = document.getElementById('guestNickname').value.trim() || 'Guest_Student';
+      const nickname = document.getElementById('guestNickname').value.trim();
+      const studentId = document.getElementById('guestStudentId').value.trim();
       const isJoinMode = guestJoinGroup.style.display === 'block';
-      const joinCode = document.getElementById('guestJoinCode').value.trim() || 'UNI-8842';
+      const rawJoinCode = document.getElementById('guestJoinCode').value.trim();
+      const joinCode = isJoinMode ? normalizeRoomCodeOrLink(rawJoinCode) : 'UNI-8842';
+
+      if (!nickname || !studentId) {
+        showToast('Enter both your username and student ID to continue.', 'danger');
+        return;
+      }
+      if (isJoinMode && !joinCode) {
+        showToast('Enter a valid room code or paste a room invite link.', 'danger');
+        return;
+      }
 
       AppState.currentUser = {
         name: nickname,
+        studentId,
         email: `${nickname.toLowerCase()}@guest.unitogether.edu`,
         role: isJoinMode ? 'member' : 'host',
         avatar: 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=80&q=80',
@@ -832,9 +869,9 @@ function initHubPage() {
   // Join by Room Code
   if (joinBtn && searchInput) {
     joinBtn.addEventListener('click', () => {
-      const query = searchInput.value.trim().toUpperCase();
+      const query = normalizeRoomCodeOrLink(searchInput.value);
       if (!query) {
-        showToast('Please enter a room code or topic name to join.', 'warning');
+        showToast('Enter a valid room code or paste a room invite link.', 'warning');
         return;
       }
       showToast(`Connecting to room ${query}...`, 'success');
@@ -936,11 +973,11 @@ function initRoomPage() {
       if (video.paused) {
         video.play().catch(e => console.log('Autoplay handled'));
         playPauseIcon.className = 'bi bi-pause-fill fs-4';
-        broadcastSyncNotice('Host Yasaru resumed video playback');
+        broadcastSyncNotice('Host Hashen Yasaru resumed video playback');
       } else {
         video.pause();
         playPauseIcon.className = 'bi bi-play-fill fs-4';
-        broadcastSyncNotice('Host Yasaru paused video playback');
+        broadcastSyncNotice('Host Hashen Yasaru paused video playback');
       }
     });
   }
@@ -1167,7 +1204,7 @@ function initRoomPage() {
   if (screenShareBtn) {
     screenShareBtn.addEventListener('click', () => {
       showToast('WebRTC Screen Share broadcast started! All participants can view your display.', 'warning');
-      broadcastSyncNotice('Host Yasaru started screen sharing');
+      broadcastSyncNotice('Host Hashen Yasaru started screen sharing');
     });
   }
 

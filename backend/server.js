@@ -332,22 +332,37 @@ function triggerQueueNext(roomCode, triggeredByName = 'System') {
 // REST APIs: Authentication & User Accounts
 // ============================================================================
 
-// Register / Signup handler
+// Register / Signup handler with rigorous validation
 const handleSignup = (req, res) => {
   try {
     const { email, password, faculty } = req.body;
     const name = req.body.fullName || req.body.name;
     if (!email || !password || !name) {
-      return res.status(400).json({ success: false, message: 'All required fields must be filled.' });
+      return res.status(400).json({ success: false, message: 'All required fields (Name, Email, Password) must be filled.' });
     }
 
-    const existing = db.prepare('SELECT id FROM users WHERE email = ?').get(email.toLowerCase().trim());
+    const cleanName = String(name).trim();
+    if (cleanName.length < 2) {
+      return res.status(400).json({ success: false, message: 'Full name must be at least 2 characters.' });
+    }
+
+    const cleanEmail = String(email).toLowerCase().trim();
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(cleanEmail)) {
+      return res.status(400).json({ success: false, message: 'Please enter a valid university email address.' });
+    }
+
+    if (String(password).length < 6) {
+      return res.status(400).json({ success: false, message: 'Password must be at least 6 characters long.' });
+    }
+
+    const existing = db.prepare('SELECT id FROM users WHERE email = ?').get(cleanEmail);
     if (existing) {
-      return res.status(409).json({ success: false, message: 'An account with this student email already exists.' });
+      return res.status(409).json({ success: false, message: 'An account with this student email already exists. Please log in.' });
     }
 
     const userUuid = 'usr-' + crypto.randomUUID();
-    const hash = bcrypt.hashSync(password, 10);
+    const hash = bcrypt.hashSync(String(password), 10);
     const chosenFaculty = faculty || 'Computing & IT';
 
     db.prepare(`
@@ -355,9 +370,9 @@ const handleSignup = (req, res) => {
       VALUES (?, ?, ?, ?, ?, ?, ?)
     `).run(
       userUuid,
-      email.toLowerCase().trim(),
+      cleanEmail,
       hash,
-      name.trim(),
+      cleanName,
       chosenFaculty,
       'student',
       'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=80&q=80'
@@ -365,9 +380,9 @@ const handleSignup = (req, res) => {
 
     const newUser = {
       uuid: userUuid,
-      email: email.toLowerCase().trim(),
-      fullName: name.trim(),
-      name: name.trim(),
+      email: cleanEmail,
+      fullName: cleanName,
+      name: cleanName,
       faculty: chosenFaculty,
       role: 'student',
       avatarUrl: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=80&q=80',
@@ -385,7 +400,7 @@ const handleSignup = (req, res) => {
 app.post('/api/auth/signup', handleSignup);
 app.post('/api/auth/register', handleSignup);
 
-// POST /api/auth/login - Student login
+// POST /api/auth/login - Student login with strict authentication & validation
 app.post('/api/auth/login', (req, res) => {
   try {
     const { email, password } = req.body;
@@ -393,28 +408,41 @@ app.post('/api/auth/login', (req, res) => {
       return res.status(400).json({ success: false, message: 'Please provide both email and password.' });
     }
 
-    const cleanEmail = email.toLowerCase().trim();
+    const cleanEmail = String(email).toLowerCase().trim();
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(cleanEmail)) {
+      return res.status(400).json({ success: false, message: 'Please enter a valid university email address.' });
+    }
+
     let user = db.prepare('SELECT * FROM users WHERE email = ?').get(cleanEmail);
     if (!user) {
-      // If user logs in with demo credentials, auto-provision
-      if (cleanEmail === 'yasaru@university.ac.lk' || cleanEmail === 'student@university.ac.lk') {
-        const hash = bcrypt.hashSync('student123', 10);
-        const uuid = cleanEmail.includes('yasaru') ? 'usr-yasaru-001' : 'usr-host-default-001';
-        const name = cleanEmail.includes('yasaru') ? 'Yasaru' : 'Alex Student';
+      // If user logs in with the official default demo student accounts, auto-provision
+      if (cleanEmail === 'hashen@university.ac.lk' || cleanEmail === 'student@university.ac.lk') {
+        const hash = bcrypt.hashSync('password123', 10);
+        const uuid = cleanEmail.includes('hashen') ? 'usr-hashen-001' : 'usr-host-default-001';
+        const name = cleanEmail.includes('hashen') ? 'Hashen Yasaru' : 'Demo Student';
         db.prepare(`
           INSERT OR REPLACE INTO users (uuid, email, password_hash, full_name, faculty, role, avatar_url)
           VALUES (?, ?, ?, ?, 'Computing & IT', 'student', 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=80&q=80')
         `).run(uuid, cleanEmail, hash, name);
         user = db.prepare('SELECT * FROM users WHERE email = ?').get(cleanEmail);
       } else {
-        return res.status(401).json({ success: false, message: 'Invalid student email or password.' });
+        return res.status(401).json({ 
+          success: false, 
+          message: 'No registered account found with this email. Please sign up first.' 
+        });
       }
     }
 
-    const match = bcrypt.compareSync(password, user.password_hash);
-    const isDemoPass = (password === 'student123' || password === 'password123');
+    const match = bcrypt.compareSync(String(password), user.password_hash);
+    const isDemoAccount = (cleanEmail === 'student@university.ac.lk' || cleanEmail === 'hashen@university.ac.lk');
+    const isDemoPass = isDemoAccount && (password === 'student123' || password === 'password123');
+
     if (!match && !isDemoPass) {
-      return res.status(401).json({ success: false, message: 'Invalid student email or password.' });
+      return res.status(401).json({ 
+        success: false, 
+        message: 'Incorrect password. Please verify and try again.' 
+      });
     }
 
     const loggedUser = {
@@ -550,7 +578,7 @@ app.get('/api/auth/me', (req, res) => {
     // Check if token exists in header
     const authHeader = req.headers['authorization'];
     if (authHeader && authHeader.startsWith('Bearer tok-')) {
-      user = db.prepare('SELECT * FROM users WHERE email = ?').get('yasaru@university.ac.lk') ||
+      user = db.prepare('SELECT * FROM users WHERE email = ?').get('hashen@university.ac.lk') ||
              db.prepare('SELECT * FROM users WHERE email = ?').get('student@university.ac.lk') ||
              db.prepare('SELECT * FROM users ORDER BY id ASC LIMIT 1').get();
     }
@@ -573,7 +601,7 @@ app.get('/api/auth/me', (req, res) => {
       role: user.role,
       avatar: user.avatar_url,
       avatarUrl: user.avatar_url,
-      studentId: user.student_id || 'IT22094482',
+      studentId: user.student_id || 'IT22000000',
       campus: user.campus || 'Sri Lanka Institute of Information Technology (SLIIT)',
       institution: user.campus || 'Sri Lanka Institute of Information Technology (SLIIT)'
     }
@@ -838,7 +866,7 @@ app.get('/api/users/profile', (req, res) => {
         faculty: user.faculty,
         role: user.role,
         avatarUrl: user.avatar_url,
-        studentId: user.student_id || 'IT22094482',
+        studentId: user.student_id || 'IT22000000',
         campus: user.campus || 'Sri Lanka Institute of Information Technology (SLIIT)',
         streamQuality: user.stream_quality || '1080',
         emailNotifs: user.email_notifs !== 0
@@ -870,7 +898,7 @@ const handleProfileUpdate = (req, res) => {
       user = db.prepare('SELECT * FROM users WHERE email = ?').get(userEmail.toLowerCase().trim());
     }
     if (!user) {
-      user = db.prepare('SELECT * FROM users WHERE email = ?').get('yasaru@university.ac.lk') ||
+      user = db.prepare('SELECT * FROM users WHERE email = ?').get('hashen@university.ac.lk') ||
              db.prepare('SELECT * FROM users WHERE email = ?').get('student@university.ac.lk') ||
              db.prepare('SELECT * FROM users ORDER BY id ASC LIMIT 1').get();
     }
@@ -1035,7 +1063,7 @@ app.get('/api/rooms/featured', (req, res) => {
         code: featuredRoom.code,
         title: featuredRoom.title,
         category: featuredRoom.category,
-        hostName: featuredRoom.host_name || 'Yasaru',
+        hostName: featuredRoom.host_name || 'Hashen Yasaru',
         hostFaculty: featuredRoom.host_faculty || 'Faculty of Computing',
         mediaUrl: featuredRoom.media_url,
         mediaTitle: featuredRoom.media_title,
@@ -1169,7 +1197,7 @@ app.post('/api/rooms', (req, res) => {
     }
     if (!host) {
       // Graceful fallback to verified student account
-      host = db.prepare('SELECT * FROM users WHERE email = ?').get('yasaru@university.ac.lk') ||
+      host = db.prepare('SELECT * FROM users WHERE email = ?').get('hashen@university.ac.lk') ||
              db.prepare('SELECT * FROM users WHERE email = ?').get('student@university.ac.lk') ||
              db.prepare('SELECT * FROM users ORDER BY id ASC LIMIT 1').get();
     }
@@ -1814,12 +1842,20 @@ io.on('connection', (socket) => {
   });
 
   // 2. Join Watch Party Room
-  socket.on('join-room', ({ roomCode, userUuid, nickname, isGuest, passcode, peerId }) => {
+  socket.on('join-room', ({ roomCode, userUuid, nickname, studentId, isGuest, passcode, peerId }) => {
     const code = (roomCode || 'UNI-8842').toUpperCase();
     if (!/^[A-Z0-9-]{3,24}$/.test(code)) {
       socket.emit('error-notice', { message: 'Invalid room code format.' });
       return;
     }
+
+    const cleanNickname = String(nickname || '').trim().slice(0, 32);
+    const cleanStudentId = String(studentId || '').trim().slice(0, 32);
+    if (!cleanNickname || !cleanStudentId) {
+      socket.emit('error-notice', { message: 'Username and student ID are required to join a room.' });
+      return;
+    }
+
     const roomState = getOrCreateRoomState(code);
 
     if (!roomState) {
@@ -1882,7 +1918,8 @@ io.on('connection', (socket) => {
     currentUserData = {
       socketId: socket.id,
       uuid: assignedUuid,
-      name: nickname || (isHost ? 'Host' : 'Student'),
+      name: cleanNickname,
+      studentId: cleanStudentId,
       isHost,
       isGuest: Boolean(isGuest),
       role: isHost ? 'host' : (isGuest ? 'guest' : 'student'),

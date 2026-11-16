@@ -94,7 +94,7 @@ router.post('/', async (req, res) => {
     const userRow = await db.get('SELECT id, name FROM users WHERE LOWER(email) = ?', [cleanHostEmail]);
     if (userRow) {
       userId = userRow.id;
-      if (!host_name || host_name === 'Guest Host' || host_name === 'Yasaru') {
+      if (!host_name || host_name === 'Guest Host' || host_name === 'Hashen Yasaru' || host_name === 'Yasaru') {
         hostName = userRow.name;
       }
     }

@@ -1,4 +1,6 @@
-
+# ==============================================================================
+# 📦 Node Dependencies
+# ==============================================================================
 node_modules/
 npm-debug.log*
 yarn-debug.log*
@@ -6,26 +8,65 @@ yarn-error.log*
 pnpm-debug.log*
 lerna-debug.log*
 
+# NOTE: package-lock.json is purposefully NOT ignored to guarantee deterministic
+# dependency installation across development, CI/CD, and deployment (Render).
+
+# ==============================================================================
+# 🔐 Environment Variables & Local Secrets
+# ==============================================================================
 .env
-.env.local
-.env.development.local
-.env.test.local
-.env.production.local
+.env.*
+*.env
 backend/.env
 frontend/.env
+!.env.example
+!backend/.env.example
 
-dist/
-build/
-out/
-.next/
-.nuxt/
+# Google OAuth, API keys & Credential files
+client_secret*.json
+*client_secret*.json
+*googleusercontent*.json
+credentials.json
+token.json
+*.pem
+*.key
+*.cert
+*.crt
+*.pfx
+*.p12
 
+# ==============================================================================
+# 🗄️ SQLite Databases & WAL/Lock Files
+# ==============================================================================
+*.db
+*.sqlite
+*.sqlite3
+*.db-wal
+*.db-shm
+*.db-journal
+backend/unitogether.db*
+backend/data/
+data/db/
 
+# ==============================================================================
+# 📁 User Uploads & Media Storage
+# ==============================================================================
+uploads/
+backend/uploads/*
+!backend/uploads/.gitkeep
+public/uploads/*
+
+# ==============================================================================
+# 🪵 Logs & Diagnostics
+# ==============================================================================
 logs/
 *.log
 *.log.*
 
-
+# ==============================================================================
+# 💻 Operating System Artifacts
+# ==============================================================================
+# macOS
 .DS_Store
 .AppleDouble
 .LSOverride
@@ -33,7 +74,7 @@ logs/
 .Spotlight-V100
 .Trashes
 
-
+# Windows
 Thumbs.db
 Thumbs.db:encryptable
 ehthumbs.db
@@ -41,58 +82,49 @@ Desktop.ini
 $RECYCLE.BIN/
 *.lnk
 
-
+# Linux / Temporary backup files
 *~
 
-
+# ==============================================================================
+# 🛠️ IDE & Editor Settings
+# ==============================================================================
+# VS Code (preserve shared settings/extensions if team commits them)
 .vscode/
 !.vscode/extensions.json
 !.vscode/settings.json
 
-
+# JetBrains / IntelliJ / WebStorm
 .idea/
 *.iml
 *.iws
 *.ipr
 
-
+# Vim & Sublime Text
 *.swp
 *.swo
-*~
-
-
 *.sublime-workspace
 *.sublime-project
 
-
-package-lock.json
-yarn.lock
-pnpm-lock.yaml
-
-
+# ==============================================================================
+# 🧪 Testing & Code Coverage
+# ==============================================================================
 coverage/
 *.lcov
 .nyc_output/
 
-
+# ==============================================================================
+# 🏗️ Build, Cache & Temporary Files
+# ==============================================================================
+dist/
+build/
+out/
+.next/
+.nuxt/
 *.tmp
 *.temp
 tmp/
 temp/
 
-
-*.db
-*.sqlite
-*.sqlite3
-data/db/
-
-
-uploads/
-public/uploads/
-
-
-*.pem
-*.key
-*.cert
-*.crt
-
+# Local Analysis Reports & Documentation Artifacts
+UniTogether_Analysis_and_Reverse_Engineering_Report.html
+UniTogether_Analysis_and_Reverse_Engineering_Report.pdf

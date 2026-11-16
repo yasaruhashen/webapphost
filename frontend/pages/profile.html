@@ -21,7 +21,7 @@
   <!-- Core App Scripts (Loaded first so ApiClient and AppState are always ready) -->
   <script src="/socket.io/socket.io.js"></script>
   <script src="../js/api.js?v=2.6"></script>
-  <script src="../js/app.js?v=2.6"></script>
+  <script src="../js/app.js?v=3.3"></script>
 
   <style>
     *, *::before, *::after {
@@ -543,7 +543,7 @@
             <div class="avatar-display-container">
               <img 
                 id="previewAvatarImg" 
-                src="https://api.dicebear.com/7.x/avataaars/svg?seed=YasaruStyle1&eyebrows=default&eyes=default&mouth=smile" 
+                src="https://api.dicebear.com/7.x/avataaars/svg?seed=HashenStyle1&eyebrows=default&eyes=default&mouth=smile" 
                 alt="Profile Avatar" 
                 class="avatar-main-img"
               >
@@ -557,7 +557,7 @@
               </button>
             </div>
 
-            <h4 class="fw-bold mb-1 text-dark" id="displayProfileName">Yasaru Bandara</h4>
+            <h4 class="fw-bold mb-1 text-dark" id="displayProfileName">Hashen Yasaru</h4>
             <div class="text-muted small mb-3" id="displayProfileDegree" style="font-size: 12.5px;">BSc (Hons) Computer Science</div>
 
             <!-- Badges -->
@@ -580,10 +580,10 @@
               <button 
                 type="button" 
                 class="preset-avatar-btn active" 
-                data-avatar-url="https://api.dicebear.com/7.x/avataaars/svg?seed=YasaruStyle1&eyebrows=default&eyes=default&mouth=smile"
+                data-avatar-url="https://api.dicebear.com/7.x/avataaars/svg?seed=HashenStyle1&eyebrows=default&eyes=default&mouth=smile"
                 onclick="selectAvatarPreset(this)"
               >
-                <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=YasaruStyle1&eyebrows=default&eyes=default&mouth=smile" alt="Preset 1">
+                <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=HashenStyle1&eyebrows=default&eyes=default&mouth=smile" alt="Preset 1">
               </button>
               <button 
                 type="button" 
@@ -654,7 +654,7 @@
                   type="text" 
                   class="form-control profile-input-custom" 
                   id="profileFullName" 
-                  placeholder="e.g. Yasaru Bandara" 
+                  placeholder="e.g. Hashen Yasaru" 
                   required
                   oninput="syncPreviewName(this.value)"
                 >
@@ -667,7 +667,7 @@
                   type="text" 
                   class="form-control profile-input-custom" 
                   id="profileDisplayName" 
-                  placeholder="e.g. Yasaru"
+                  placeholder="e.g. Hashen"
                 >
               </div>
 
@@ -721,7 +721,7 @@
                   type="tel" 
                   class="form-control profile-input-custom" 
                   id="profilePhone" 
-                  placeholder="e.g. 0789049050"
+                  placeholder="e.g. 077 000 0000"
                 >
               </div>
 
@@ -811,15 +811,15 @@
     function populateProfileFields(user) {
       if (!user) return;
 
-      const fullName = user.name || 'Yasaru Bandara';
-      const displayName = user.display_name || user.displayName || (user.name ? user.name.split(' ')[0] : 'Yasaru');
-      const email = user.email || 'yasaru@university.ac.lk';
+      const fullName = user.name || 'Hashen Yasaru';
+      const displayName = user.display_name || user.displayName || (user.name ? user.name.split(' ')[0] : 'Hashen');
+      const email = user.email || 'student@university.ac.lk';
       const institution = user.institution || 'University of Sri Jayewardenepura';
       const faculty = user.faculty || 'Faculty of Applied Sciences';
-      const phone = user.phone || '0789049050';
+      const phone = user.phone || '0770000000';
       const degree = user.degree || 'BSc (Hons) Computer Science';
       const bio = user.bio || 'Undergraduate software engineering enthusiast & algorithms peer study host. Organizing weekly exam cram rooms.';
-      const avatar = user.avatar || 'https://api.dicebear.com/7.x/avataaars/svg?seed=YasaruStyle1&eyebrows=default&eyes=default&mouth=smile';
+      const avatar = user.avatar || 'https://api.dicebear.com/7.x/avataaars/svg?seed=HashenStyle1&eyebrows=default&eyes=default&mouth=smile';
 
       document.getElementById('profileFullName').value = fullName;
       document.getElementById('profileDisplayName').value = displayName;

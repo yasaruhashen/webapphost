@@ -1,24 +1,29 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <title>UniTogether Study Together</title>
   <link rel="icon" type="image/png" href="./assets/images/Web site mainLogo.png">
-  
+
   <!-- Google Fonts: Inter & Plus Jakarta Sans -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet">
-  
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@700;800&display=swap"
+    rel="stylesheet">
+
   <!-- Bootstrap 5.3 CSS -->
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
   <!-- Bootstrap Icons -->
   <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
-  
+
   <style>
-    *, *::before, *::after {
+    *,
+    *::before,
+    *::after {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
@@ -62,8 +67,13 @@
       align-items: center !important;
     }
 
-    .brand-title .uni-part { color: #ffffff; }
-    .brand-title .together-part { color: #facc15; }
+    .brand-title .uni-part {
+      color: #ffffff;
+    }
+
+    .brand-title .together-part {
+      color: #facc15;
+    }
 
     .nav-center-links {
       display: flex !important;
@@ -149,7 +159,7 @@
       padding: 6px 18px;
       border-radius: 9999px;
       border: none;
-      box-shadow: 0 1px 2px rgba(0,0,0,0.08);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
       text-decoration: none;
       cursor: pointer;
       display: inline-flex;
@@ -173,7 +183,7 @@
       padding: 6px 16px;
       border-radius: 9999px;
       border: none;
-      box-shadow: 0 1px 2px rgba(0,0,0,0.08);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
       cursor: pointer;
       display: inline-flex;
       align-items: center;
@@ -182,7 +192,8 @@
       transition: background-color 0.15s, transform 0.1s;
     }
 
-    .btn-user-badge:hover, .btn-user-badge:focus {
+    .btn-user-badge:hover,
+    .btn-user-badge:focus {
       background-color: #eab308;
       color: #450a0a !important;
       transform: translateY(-1px);
@@ -194,9 +205,11 @@
     .hero-section {
       min-height: calc(100vh - 54px);
       display: flex;
-      align-items: flex-start; /* Move closer to navbar */
+      align-items: flex-start;
+      /* Move closer to navbar */
       justify-content: center;
-      padding: 50px 16px 40px; /* Reduced top gap from navbar */
+      padding: 50px 16px 40px;
+      /* Reduced top gap from navbar */
       text-align: center;
       background-color: #ffffff;
     }
@@ -225,7 +238,8 @@
     }
 
     .hero-main-title {
-      font-size: 72px; /* Prominently enlarged */
+      font-size: 72px;
+      /* Prominently enlarged */
       font-weight: 900;
       letter-spacing: -0.035em;
       line-height: 1.15;
@@ -266,7 +280,8 @@
     }
 
     .title-together {
-      color: #eab308; /* Golden Amber */
+      color: #eab308;
+      /* Golden Amber */
       min-width: 250px;
       display: inline-block;
       text-align: left;
@@ -281,12 +296,20 @@
     }
 
     @keyframes blinkCursor {
-      0%, 100% { opacity: 1; }
-      50% { opacity: 0; }
+
+      0%,
+      100% {
+        opacity: 1;
+      }
+
+      50% {
+        opacity: 0;
+      }
     }
 
     .hero-subtitle {
-      font-size: 18.5px; /* Scaled up readable size */
+      font-size: 18.5px;
+      /* Scaled up readable size */
       color: #4b5563;
       max-width: 740px;
       margin: 0 auto 34px;
@@ -296,7 +319,8 @@
     .btn-create-room-hero {
       background-color: #facc15;
       color: #450a0a;
-      font-size: 17px; /* Enlarged button */
+      font-size: 17px;
+      /* Enlarged button */
       font-weight: 800;
       padding: 15px 38px;
       border-radius: 14px;
@@ -341,7 +365,8 @@
 
     /* Paste link bar */
     .hero-paste-bar-container {
-      max-width: 660px; /* Wider and more prominent */
+      max-width: 660px;
+      /* Wider and more prominent */
       margin: 36px auto 0;
       padding: 8px 10px 8px 16px;
       border: 1.5px solid #fca5a5;
@@ -391,11 +416,13 @@
        SECTION 2: A VIRTUAL CINEMA (MOCKUP WINDOW)
        ======================================================== */
     .cinema-section {
-      min-height: calc(100vh - 54px); /* Fullscreen single section */
+      min-height: calc(100vh - 54px);
+      /* Fullscreen single section */
       display: flex;
       flex-direction: column;
       justify-content: center;
-      padding: 16px 20px 24px; /* Minimal top/bottom spacing */
+      padding: 16px 20px 24px;
+      /* Minimal top/bottom spacing */
       background-color: #fffafa;
       text-align: center;
       border-top: 1px solid #fee2e2;
@@ -403,7 +430,8 @@
     }
 
     .section-title {
-      font-size: 27px; /* Compact & proportional */
+      font-size: 27px;
+      /* Compact & proportional */
       font-weight: 800;
       letter-spacing: -0.02em;
       color: #111827;
@@ -414,7 +442,8 @@
       font-size: 13px;
       color: #6b7280;
       max-width: 620px;
-      margin: 0 auto 14px; /* Very tight spacing before mockup */
+      margin: 0 auto 14px;
+      /* Very tight spacing before mockup */
       line-height: 1.45;
     }
 
@@ -449,9 +478,18 @@
       height: 9px;
       border-radius: 50%;
     }
-    .browser-dot.red { background-color: #ef4444; }
-    .browser-dot.yellow { background-color: #facc15; }
-    .browser-dot.green { background-color: #22c55e; }
+
+    .browser-dot.red {
+      background-color: #ef4444;
+    }
+
+    .browser-dot.yellow {
+      background-color: #facc15;
+    }
+
+    .browser-dot.green {
+      background-color: #22c55e;
+    }
 
     .browser-url-pill {
       font-size: 11px;
@@ -481,7 +519,8 @@
 
     .mockup-inner-grid {
       display: flex;
-      min-height: 350px; /* Reduced compact height */
+      min-height: 350px;
+      /* Reduced compact height */
       max-height: 48vh;
       background-color: #ffffff;
     }
@@ -603,8 +642,14 @@
       color: #ffffff;
       position: relative;
     }
-    .pip-cam-card.host { border: 1.5px solid #facc15; }
-    .pip-cam-card.member { border: 1.5px solid #ef4444; }
+
+    .pip-cam-card.host {
+      border: 1.5px solid #facc15;
+    }
+
+    .pip-cam-card.member {
+      border: 1.5px solid #ef4444;
+    }
 
     .pip-dot-status {
       width: 5px;
@@ -632,7 +677,7 @@
     .mockup-bar-line {
       flex: 1;
       height: 4px;
-      background-color: rgba(255,255,255,0.2);
+      background-color: rgba(255, 255, 255, 0.2);
       border-radius: 9999px;
       position: relative;
     }
@@ -673,6 +718,7 @@
       color: #6b7280;
       cursor: pointer;
     }
+
     .mockup-tab-title.active {
       color: #b91c1c;
       border-bottom: 2px solid #ef4444;
@@ -692,8 +738,15 @@
       line-height: 1.45;
     }
 
-    .sender-red { color: #b91c1c; font-weight: 700; }
-    .sender-amber { color: #d97706; font-weight: 700; }
+    .sender-red {
+      color: #b91c1c;
+      font-weight: 700;
+    }
+
+    .sender-amber {
+      color: #d97706;
+      font-weight: 700;
+    }
 
     .mockup-alert-banner {
       background-color: #fef3c7;
@@ -799,7 +852,7 @@
       border-radius: 16px;
       padding: 24px 18px;
       background-color: #ffffff;
-      box-shadow: 0 4px 16px rgba(0,0,0,0.03);
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.03);
       height: 100%;
       display: flex;
       flex-direction: column;
@@ -811,7 +864,7 @@
 
     .step-card:hover {
       transform: translateY(-3px);
-      box-shadow: 0 10px 24px rgba(0,0,0,0.06);
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.06);
     }
 
     .step-num-box {
@@ -825,8 +878,16 @@
       font-weight: 800;
       margin-bottom: 12px;
     }
-    .step-num-box.yellow { background-color: #facc15; color: #78350f; }
-    .step-num-box.red { background-color: #dc2626; color: #ffffff; }
+
+    .step-num-box.yellow {
+      background-color: #facc15;
+      color: #78350f;
+    }
+
+    .step-num-box.red {
+      background-color: #dc2626;
+      color: #ffffff;
+    }
 
     .step-card-title {
       font-size: 16px;
@@ -876,7 +937,7 @@
       cursor: pointer;
       text-decoration: none;
       display: inline-block;
-      box-shadow: 0 4px 14px rgba(0,0,0,0.15);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.15);
       transition: background-color 0.15s, transform 0.15s;
     }
 
@@ -892,15 +953,18 @@
         max-height: calc(100vh - 54px);
         padding: 24px 20px 28px;
       }
+
       .steps-container {
         height: 100%;
         display: flex;
         flex-direction: column;
         justify-content: space-between;
       }
+
       .steps-cards-row {
         margin: auto 0;
       }
+
       .red-action-banner {
         margin-top: 0;
       }
@@ -946,9 +1010,18 @@
     .format-icon {
       font-size: 24px;
     }
-    .format-icon.red { color: #dc2626; }
-    .format-icon.yellow { color: #f59e0b; }
-    .format-icon.gray { color: #4b5563; }
+
+    .format-icon.red {
+      color: #dc2626;
+    }
+
+    .format-icon.yellow {
+      color: #f59e0b;
+    }
+
+    .format-icon.gray {
+      color: #4b5563;
+    }
 
     .format-card-label {
       font-size: 11.5px;
@@ -972,8 +1045,14 @@
       font-weight: 800;
       margin-bottom: 12px;
     }
-    .footer-brand-title .uni-part { color: #ffffff; }
-    .footer-brand-title .together-part { color: #facc15; }
+
+    .footer-brand-title .uni-part {
+      color: #ffffff;
+    }
+
+    .footer-brand-title .together-part {
+      color: #facc15;
+    }
 
     .footer-desc {
       font-size: 12px;
@@ -1020,6 +1099,7 @@
     }
   </style>
 </head>
+
 <body>
 
   <!-- ========================================================
@@ -1048,7 +1128,7 @@
        ======================================================== -->
   <section class="hero-section">
     <div class="container">
-      
+
       <!-- Live Status Pill -->
       <div class="live-badge-pill">
         <span class="live-red-dot"></span>
@@ -1068,7 +1148,8 @@
 
       <!-- Subtitle -->
       <p class="hero-subtitle">
-        Watch videos, listen to playlists, and share browser tabs in perfect synchronization. Zero lag, free forever, and no download required.
+        Watch videos, listen to playlists, and share browser tabs in perfect synchronization. Zero lag, free forever,
+        and no download required.
       </p>
 
       <!-- CTA Button -->
@@ -1081,7 +1162,8 @@
       </div>
 
       <!-- Fast Stream Link Paste Bar -->
-      <form class="hero-paste-bar-container" onsubmit="event.preventDefault(); const v = this.querySelector('input').value.trim(); window.location.href='pages/rooms.html?action=new' + (v ? '&video=' + encodeURIComponent(v) : '');">
+      <form class="hero-paste-bar-container"
+        onsubmit="event.preventDefault(); const v = this.querySelector('input').value.trim(); window.location.href='pages/rooms.html?action=new' + (v ? '&video=' + encodeURIComponent(v) : '');">
         <i class="bi bi-link-45deg paste-link-icon"></i>
         <input type="text" class="paste-link-input" placeholder="Paste YouTube, Vimeo, or video link...">
         <button type="submit" class="btn-play-now">Play Now</button>
@@ -1130,7 +1212,8 @@
 
             <!-- Player Switcher Pills -->
             <div class="mockup-player-switcher">
-              <button type="button" class="player-switch-btn active" id="btnSwitchStream" onclick="setPlayerMode('stream')">
+              <button type="button" class="player-switch-btn active" id="btnSwitchStream"
+                onclick="setPlayerMode('stream')">
                 <i class="bi bi-play-circle-fill"></i> Cinema Stream
               </button>
               <button type="button" class="player-switch-btn" id="btnSwitchYt" onclick="setPlayerMode('youtube')">
@@ -1140,20 +1223,17 @@
 
             <!-- Direct HTML5 Video Player (Plays instantly on local file:// without YouTube Error 153) -->
             <video id="mockupHtml5Video" class="mockup-video-element" autoplay muted loop playsinline controls>
-              <source src="https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/TearsOfSteel.mp4" type="video/mp4">
+              <source src="https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/TearsOfSteel.mp4"
+                type="video/mp4">
               Your browser does not support the video tag.
             </video>
 
             <!-- YouTube Iframe Embed -->
-            <iframe id="mockupYtIframe"
-                    class="mockup-yt-iframe"
-                    src="https://www.youtube-nocookie.com/embed/MsRSKLbz3ss?autoplay=1&mute=1&loop=1&playlist=MsRSKLbz3ss&controls=1&rel=0"
-                    title="Synchronized Media Stage Video"
-                    frameborder="0"
-                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                    referrerpolicy="strict-origin-when-cross-origin"
-                    style="display: none;"
-                    allowfullscreen>
+            <iframe id="mockupYtIframe" class="mockup-yt-iframe"
+              src="https://www.youtube-nocookie.com/embed/MsRSKLbz3ss?autoplay=1&mute=1&loop=1&playlist=MsRSKLbz3ss&controls=1&rel=0"
+              title="Synchronized Media Stage Video" frameborder="0"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+              referrerpolicy="strict-origin-when-cross-origin" style="display: none;" allowfullscreen>
             </iframe>
           </div>
 
@@ -1172,7 +1252,7 @@
                 <span class="sender-amber">Mandira:</span> Yup! The sync is completely seamless here 🍿
               </div>
               <div class="mockup-msg-line">
-                <span class="sender-red">Yasaru:</span> Awesome, ready for the next clip!
+                <span class="sender-red">Hashen:</span> Awesome, ready for the next clip!
               </div>
             </div>
 
@@ -1194,12 +1274,13 @@
        ======================================================== -->
   <section class="steps-section" id="how-it-works">
     <div class="container steps-container" style="max-width: 1060px;">
-      
+
       <!-- Top Steps Header -->
       <div class="steps-top-header">
         <span class="pill-step-tag">3 EASY STEPS</span>
         <h2 class="section-title">Start a Watch Party in Seconds</h2>
-        <p class="steps-section-desc">No software downloads or complex setups needed. Jump straight into synchronized streaming with friends in three simple clicks.</p>
+        <p class="steps-section-desc">No software downloads or complex setups needed. Jump straight into synchronized
+          streaming with friends in three simple clicks.</p>
       </div>
 
       <!-- Middle Cards Row -->
@@ -1307,14 +1388,15 @@
   <footer class="uni-footer">
     <div class="container">
       <div class="row g-4 justify-content-between">
-        
+
         <!-- Brand Info -->
         <div class="col-12 col-md-4">
           <div class="footer-brand-title d-flex align-items-center">
             <span class="uni-part">Uni</span><span class="together-part">Together</span>
           </div>
           <p class="footer-desc">
-            Watch videos with friends together online in real-time sync. YouTube, Vimeo, Twitch, and local video playback with audio and video chat.
+            Watch videos with friends together online in real-time sync. YouTube, Vimeo, Twitch, and local video
+            playback with audio and video chat.
           </p>
         </div>
 
@@ -1357,7 +1439,7 @@
   </footer>
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-  
+
   <!-- Auto Typewriter Effect Script -->
   <script>
     document.addEventListener("DOMContentLoaded", function () {
@@ -1410,7 +1492,7 @@
         if (ytIframe) ytIframe.style.display = 'none';
         if (html5Video) {
           html5Video.style.display = 'block';
-          html5Video.play().catch(function() {});
+          html5Video.play().catch(function () { });
         }
         if (btnStream) btnStream.classList.add('active');
         if (btnYoutube) btnYoutube.classList.remove('active');
@@ -1444,6 +1526,7 @@
   <!-- API Client -->
   <script src="js/api.js?v=2.5"></script>
   <!-- Application Logic & Navbar Auth State -->
-  <script src="js/app.js?v=2.5"></script>
+  <script src="js/app.js?v=3.3"></script>
 </body>
+
 </html>

@@ -18,7 +18,7 @@
   <!-- Plyr 3.7.8 CSS -->
   <link rel="stylesheet" href="https://cdn.plyr.io/3.7.8/plyr.css">
   <!-- UniTogether Design System Stylesheet -->
-  <link rel="stylesheet" href="../css/style.css?v=3.0">
+  <link rel="stylesheet" href="../css/style.css?v=3.2">
 </head>
 <body class="d-flex flex-column vh-100 overflow-hidden bg-body">
 
@@ -435,10 +435,43 @@
           <i class="bi bi-paperclip"></i>
         </button>
         <input type="file" id="chatFileInput" class="d-none" onchange="handleChatFileSelected(this)">
+        <button type="button" class="btn btn-sm btn-outline-secondary rounded-circle d-flex align-items-center justify-content-center p-0 flex-shrink-0" id="btnChatEmoji" onclick="toggleChatEmojiPicker()" title="Insert emoji" aria-label="Open emoji picker" style="width: 32px; height: 32px;">
+          <i class="bi bi-emoji-smile"></i>
+        </button>
         <input class="form-control form-control-sm rounded-pill px-3 chat-txt" id="chatInput" type="text" placeholder="Send message to room..." onkeydown="if(event.key==='Enter') sendMsg()" style="background: var(--bg-input); border-color: var(--border-subtle); color: var(--text-main);">
         <button class="btn btn-sm btn-danger rounded-circle d-flex align-items-center justify-content-center p-0 flex-shrink-0 btn-send" style="width: 32px; height: 32px;" onclick="sendMsg()" title="Send">
           <i class="bi bi-send-fill" style="font-size: 0.75rem;"></i>
         </button>
+        <div class="chat-emoji-picker d-none" id="chatEmojiPicker" role="group" aria-label="Choose an emoji">
+          <button type="button" onclick="insertChatEmoji('😀')" aria-label="Grinning face">😀</button>
+          <button type="button" onclick="insertChatEmoji('😃')" aria-label="Smiling face">😃</button>
+          <button type="button" onclick="insertChatEmoji('😄')" aria-label="Grinning face with smiling eyes">😄</button>
+          <button type="button" onclick="insertChatEmoji('😁')" aria-label="Beaming face">😁</button>
+          <button type="button" onclick="insertChatEmoji('😂')" aria-label="Face with tears of joy">😂</button>
+          <button type="button" onclick="insertChatEmoji('🥹')" aria-label="Face holding back tears">🥹</button>
+          <button type="button" onclick="insertChatEmoji('😊')" aria-label="Smiling face with smiling eyes">😊</button>
+          <button type="button" onclick="insertChatEmoji('😍')" aria-label="Heart eyes">😍</button>
+          <button type="button" onclick="insertChatEmoji('🥰')" aria-label="Smiling face with hearts">🥰</button>
+          <button type="button" onclick="insertChatEmoji('😎')" aria-label="Smiling face with sunglasses">😎</button>
+          <button type="button" onclick="insertChatEmoji('🤔')" aria-label="Thinking face">🤔</button>
+          <button type="button" onclick="insertChatEmoji('😮')" aria-label="Face with open mouth">😮</button>
+          <button type="button" onclick="insertChatEmoji('😢')" aria-label="Crying face">😢</button>
+          <button type="button" onclick="insertChatEmoji('😭')" aria-label="Loudly crying face">😭</button>
+          <button type="button" onclick="insertChatEmoji('😡')" aria-label="Angry face">😡</button>
+          <button type="button" onclick="insertChatEmoji('👍')" aria-label="Thumbs up">👍</button>
+          <button type="button" onclick="insertChatEmoji('👎')" aria-label="Thumbs down">👎</button>
+          <button type="button" onclick="insertChatEmoji('👏')" aria-label="Clapping hands">👏</button>
+          <button type="button" onclick="insertChatEmoji('🙌')" aria-label="Raising hands">🙌</button>
+          <button type="button" onclick="insertChatEmoji('🙏')" aria-label="Folded hands">🙏</button>
+          <button type="button" onclick="insertChatEmoji('❤️')" aria-label="Red heart">❤️</button>
+          <button type="button" onclick="insertChatEmoji('💕')" aria-label="Two hearts">💕</button>
+          <button type="button" onclick="insertChatEmoji('🔥')" aria-label="Fire">🔥</button>
+          <button type="button" onclick="insertChatEmoji('🎉')" aria-label="Party popper">🎉</button>
+          <button type="button" onclick="insertChatEmoji('💯')" aria-label="Hundred points">💯</button>
+          <button type="button" onclick="insertChatEmoji('🤝')" aria-label="Handshake">🤝</button>
+          <button type="button" onclick="insertChatEmoji('🥳')" aria-label="Partying face">🥳</button>
+          <button type="button" onclick="insertChatEmoji('✨')" aria-label="Sparkles">✨</button>
+        </div>
       </div>
 
       <!-- Queue Add URL Input Bar (Visible when Queue tab is selected) -->
@@ -689,6 +722,38 @@
     </div>
   </div>
 
+  <!-- Modal: Room Identity Required -->
+  <div class="modal fade" id="roomIdentityModal" tabindex="-1" data-bs-backdrop="static" data-bs-keyboard="false" aria-labelledby="roomIdentityModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden" style="background: var(--bg-card);">
+        <div class="modal-header border-bottom px-4 py-3" style="border-color: var(--border-subtle) !important;">
+          <h5 class="modal-title fw-bold text-main" id="roomIdentityModalLabel">
+            <i class="bi bi-person-vcard-fill text-danger me-2"></i> Enter Room Details
+          </h5>
+        </div>
+        <div class="modal-body p-4">
+          <p class="small text-muted mb-3">Enter your username and student ID to join room <strong id="identityRoomCode"></strong>.</p>
+          <form id="roomIdentityForm">
+            <div class="mb-3">
+              <label for="roomUsernameInput" class="form-label small fw-bold text-main">Username</label>
+              <input type="text" class="form-control rounded-3" id="roomUsernameInput" placeholder="Enter your username" maxlength="32" autocomplete="name" required style="background: var(--bg-input); border-color: var(--border-subtle); color: var(--text-main);">
+            </div>
+            <div class="mb-3">
+              <label for="roomStudentIdInput" class="form-label small fw-bold text-main">Student ID</label>
+              <input type="text" class="form-control rounded-3" id="roomStudentIdInput" placeholder="Enter your student ID" maxlength="32" autocomplete="off" required style="background: var(--bg-input); border-color: var(--border-subtle); color: var(--text-main);">
+            </div>
+            <div class="d-flex align-items-center justify-content-between gap-3 mt-3">
+              <a href="rooms.html" class="btn btn-outline-secondary rounded-pill px-3">Leave room</a>
+              <button type="submit" class="btn btn-danger rounded-pill fw-bold px-4">
+                Continue to Room <i class="bi bi-arrow-right ms-1"></i>
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Modal: Passcode PIN Required -->
   <div class="modal fade" id="passcodeModal" tabindex="-1" data-bs-backdrop="static" data-bs-keyboard="false" aria-labelledby="passcodeModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
@@ -908,7 +973,7 @@
   <script src="/socket.io/socket.io.js"></script>
   <!-- Core App Scripts for Global Navbar & Authentication State -->
   <script src="../js/api.js?v=3.0"></script>
-  <script src="../js/app.js?v=3.0"></script>
+  <script src="../js/app.js?v=3.3"></script>
   <!-- HLS.js for Live .m3u8 Streams -->
   <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.8/dist/hls.min.js"></script>
   <!-- Plyr 3.7.8 Polyfilled for Universal Media (YouTube, MP4, HLS, Blob) -->
@@ -916,7 +981,7 @@
   <!-- PeerJS for WebRTC Mesh & Screen Sharing -->
   <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
   <!-- UniTogether High-Precision Room Sync Engine -->
-  <script src="../js/room-sync.js?v=3.0"></script>
+  <script src="../js/room-sync.js?v=3.4"></script>
   
   <script>
     function switchTab(tab) {

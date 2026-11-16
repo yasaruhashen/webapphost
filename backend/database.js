@@ -20,7 +20,7 @@ db.exec(`
     faculty TEXT NOT NULL DEFAULT 'Computing & IT',
     role TEXT NOT NULL DEFAULT 'student',
     avatar_url TEXT DEFAULT '',
-    student_id TEXT DEFAULT 'IT22094482',
+    student_id TEXT DEFAULT 'IT22000000',
     campus TEXT DEFAULT 'Sri Lanka Institute of Information Technology (SLIIT)',
     stream_quality TEXT DEFAULT '1080',
     email_notifs INTEGER DEFAULT 1,
@@ -124,7 +124,7 @@ try {
   db.prepare('ALTER TABLE rooms ADD COLUMN vote_skip_threshold INTEGER DEFAULT 50').run();
 } catch (e) {}
 try {
-  db.prepare("ALTER TABLE users ADD COLUMN student_id TEXT DEFAULT 'IT22094482'").run();
+  db.prepare("ALTER TABLE users ADD COLUMN student_id TEXT DEFAULT 'IT22000000'").run();
 } catch (e) {}
 try {
   db.prepare("ALTER TABLE users ADD COLUMN campus TEXT DEFAULT 'Sri Lanka Institute of Information Technology (SLIIT)'").run();
@@ -150,7 +150,7 @@ if (!existingUser) {
     defaultHostUuid,
     defaultEmail,
     hash,
-    'Yasaru Bandara',
+    'Hashen Yasaru',
     'Computing & IT',
     'student',
     'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=80&q=80'
@@ -195,7 +195,7 @@ if (!existingRoom) {
     'Algorithms and Data Structures Tutorial - Full Course',
     1800,
     'youtube',
-    'Yasaru Bandara',
+    'Hashen Yasaru',
     defaultHostUuid,
     0
   );
@@ -240,7 +240,7 @@ try {
 try {
   db.prepare(`
     UPDATE users 
-    SET student_id = COALESCE(student_id, 'IT22094482'),
+    SET student_id = COALESCE(student_id, 'IT22000000'),
         campus = COALESCE(campus, 'Sri Lanka Institute of Information Technology (SLIIT)'),
         stream_quality = COALESCE(stream_quality, '1080'),
         email_notifs = COALESCE(email_notifs, 1)
