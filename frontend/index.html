@@ -3,7 +3,7 @@
 
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <title>UniTogether Study Together</title>
   <link rel="icon" type="image/png" href="./assets/images/Web site mainLogo.png">
@@ -19,6 +19,8 @@
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
   <!-- Bootstrap Icons -->
   <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <!-- Custom Design System Stylesheet -->
+  <link rel="stylesheet" href="./css/style.css">
 
   <style>
     *,
@@ -48,7 +50,7 @@
       position: sticky;
       top: 0;
       z-index: 1030;
-      padding: 0 28px;
+      padding: 0 16px;
       display: flex !important;
       flex-direction: row !important;
       align-items: center !important;
@@ -57,14 +59,21 @@
       width: 100%;
     }
 
+    @media (min-width: 769px) {
+      .uni-navbar {
+        padding: 0 28px;
+      }
+    }
+
     .brand-title {
-      font-size: 23px;
+      font-size: clamp(18px, 4.5vw, 23px);
       font-weight: 800;
       letter-spacing: -0.02em;
       line-height: 1;
       text-decoration: none;
       display: flex !important;
       align-items: center !important;
+      white-space: nowrap;
     }
 
     .brand-title .uni-part {
@@ -75,14 +84,25 @@
       color: #facc15;
     }
 
-    .nav-center-links {
-      display: flex !important;
-      flex-direction: row !important;
-      align-items: center !important;
-      gap: 24px !important;
-      list-style: none;
-      margin: 0;
-      padding: 0;
+    @media (min-width: 769px) {
+      .nav-center-links {
+        display: flex !important;
+        flex-direction: row !important;
+        align-items: center !important;
+        gap: 24px !important;
+        list-style: none;
+        margin: 0;
+        padding: 0;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .nav-center-links {
+        display: none !important;
+      }
+      .uni-navbar > .nav-auth-container {
+        display: none !important;
+      }
     }
 
     .nav-center-links a {
@@ -221,12 +241,16 @@
       border: 1px solid #fecaca;
       background-color: #fff5f5;
       color: #dc2626;
-      font-size: 13px;
+      font-size: clamp(11.5px, 3.2vw, 13px);
       font-weight: 700;
-      padding: 5px 18px;
+      padding: 6px 16px;
       border-radius: 9999px;
-      margin-bottom: 24px;
+      margin-bottom: 22px;
       letter-spacing: 0.02em;
+      max-width: 100%;
+      white-space: normal;
+      text-align: center;
+      line-height: 1.35;
     }
 
     .live-red-dot {
@@ -235,21 +259,26 @@
       background-color: #dc2626;
       border-radius: 50%;
       display: inline-block;
+      flex-shrink: 0;
     }
 
     .hero-main-title {
-      font-size: 72px;
-      /* Prominently enlarged */
+      font-size: clamp(2rem, 8.5vw, 4.25rem);
       font-weight: 900;
-      letter-spacing: -0.035em;
-      line-height: 1.15;
-      margin-bottom: 22px;
+      letter-spacing: -0.03em;
+      line-height: 1.18;
+      margin-bottom: 20px;
       color: #111827;
       display: flex;
       align-items: center;
       justify-content: center;
       flex-wrap: wrap;
-      gap: 16px;
+      gap: 8px 12px;
+      text-align: center;
+      width: 100%;
+      max-width: 100%;
+      word-break: break-word;
+      overflow-wrap: break-word;
     }
 
     .title-spend {
@@ -282,9 +311,22 @@
     .title-together {
       color: #eab308;
       /* Golden Amber */
-      min-width: 250px;
       display: inline-block;
-      text-align: left;
+      text-align: center;
+      max-width: 100%;
+    }
+
+    @media (min-width: 769px) {
+      .title-together {
+        min-width: 250px;
+        text-align: left;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .title-together {
+        min-width: 0;
+      }
     }
 
     .typing-cursor {
@@ -308,11 +350,10 @@
     }
 
     .hero-subtitle {
-      font-size: 18.5px;
-      /* Scaled up readable size */
+      font-size: clamp(15px, 3.8vw, 18.5px);
       color: #4b5563;
       max-width: 740px;
-      margin: 0 auto 34px;
+      margin: 0 auto 30px;
       line-height: 1.6;
     }
 
@@ -320,7 +361,6 @@
       background-color: #facc15;
       color: #450a0a;
       font-size: 17px;
-      /* Enlarged button */
       font-weight: 800;
       padding: 15px 38px;
       border-radius: 14px;
@@ -353,6 +393,18 @@
       justify-content: center;
     }
 
+    @media (max-width: 768px) {
+      .btn-create-room-hero {
+        width: 100%;
+        max-width: 360px;
+        padding: 14px 20px;
+        font-size: 16px;
+        justify-content: center;
+        margin: 0 auto;
+        display: inline-flex;
+      }
+    }
+
     .no-account-notice {
       display: block;
       margin-top: 12px;
@@ -365,29 +417,32 @@
 
     /* Paste link bar */
     .hero-paste-bar-container {
+      width: 100%;
       max-width: 660px;
-      /* Wider and more prominent */
-      margin: 36px auto 0;
-      padding: 8px 10px 8px 16px;
+      margin: 28px auto 0;
+      padding: 6px 8px 6px 14px;
       border: 1.5px solid #fca5a5;
       border-radius: 16px;
       background-color: #ffffff;
       box-shadow: 0 6px 20px rgba(220, 38, 38, 0.07);
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 8px;
+      box-sizing: border-box;
     }
 
     .paste-link-icon {
       color: #ef4444;
       font-size: 19px;
+      flex-shrink: 0;
     }
 
     .paste-link-input {
       flex: 1;
+      min-width: 0;
       border: none;
       outline: none;
-      font-size: 14.5px;
+      font-size: 14px;
       color: #111827;
       background: transparent;
     }
@@ -397,12 +452,36 @@
     }
 
     .btn-play-now {
+      flex-shrink: 0;
       background-color: #dc2626;
       color: #ffffff;
       border: none;
       border-radius: 10px;
-      padding: 9px 24px;
-      font-size: 14px;
+      padding: 9px 18px;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      min-height: 40px;
+      transition: background-color 0.15s;
+    }
+
+    @media (max-width: 440px) {
+      .hero-paste-bar-container {
+        flex-direction: column;
+        padding: 12px;
+        border-radius: 14px;
+        gap: 10px;
+      }
+      .paste-link-input {
+        width: 100%;
+        font-size: 15px;
+      }
+      .btn-play-now {
+        width: 100%;
+        min-height: 44px;
+      }
+    }
       font-weight: 700;
       cursor: pointer;
       transition: background-color 0.15s;
@@ -523,6 +602,51 @@
       /* Reduced compact height */
       max-height: 48vh;
       background-color: #ffffff;
+    }
+
+    @media (max-width: 768px) {
+      .cinema-section {
+        padding: 24px 12px;
+        min-height: auto;
+      }
+
+      .browser-header-dots {
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+
+      .browser-url-pill {
+        max-width: 160px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .mockup-inner-grid {
+        flex-direction: column;
+        min-height: auto;
+        max-height: none;
+      }
+
+      .mockup-video-stage {
+        flex: none;
+        width: 100%;
+        aspect-ratio: 16 / 9;
+      }
+
+      .mockup-yt-iframe,
+      .mockup-video-element {
+        min-height: auto;
+        max-height: none;
+        height: 100%;
+        aspect-ratio: 16 / 9;
+      }
+
+      .mockup-chat-sidebar {
+        border-left: none;
+        border-top: 1px solid #fee2e2;
+        min-height: 220px;
+      }
     }
 
     /* Inner Mockup Video Stage with Real YouTube Embed */
@@ -828,7 +952,7 @@
     }
 
     .steps-section .section-title {
-      font-size: 40px;
+      font-size: clamp(24px, 6vw, 40px);
       font-weight: 900;
       letter-spacing: -0.03em;
       color: #111827;
@@ -1121,7 +1245,27 @@
     <div class="nav-auth-container" id="navAuthContainer">
       <a href="pages/login.html" class="btn-sign-in">SIGN IN</a>
     </div>
+
+    <!-- Mobile Hamburger Toggle Button -->
+    <button type="button" class="uni-hamburger-btn" id="uniMobileToggle" aria-label="Toggle navigation" aria-expanded="false">
+      <i class="bi bi-list"></i>
+    </button>
   </header>
+
+  <!-- Mobile Slide-Down Navigation Menu -->
+  <div class="uni-mobile-nav" id="uniMobileNav">
+    <div class="uni-mobile-nav-inner">
+      <a href="index.html" class="uni-mobile-nav-link active"><i class="bi bi-house-door-fill me-2"></i>Home</a>
+      <a href="pages/rooms.html" class="uni-mobile-nav-link"><i class="bi bi-grid-fill me-2"></i>Manage Rooms</a>
+      <a href="pages/profile.html" class="uni-mobile-nav-link"><i class="bi bi-person-fill me-2"></i>Profile</a>
+      <a href="pages/contact.html" class="uni-mobile-nav-link"><i class="bi bi-envelope-fill me-2"></i>Contact Us</a>
+      <div class="uni-mobile-auth-slot">
+        <div class="nav-auth-container" id="navAuthContainerMobile">
+          <a href="pages/login.html" class="btn-sign-in">SIGN IN</a>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <!-- ========================================================
        2. HERO SECTION: SPEND TIME TOGETHER

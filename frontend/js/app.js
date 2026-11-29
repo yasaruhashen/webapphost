@@ -97,12 +97,57 @@ function getPostLoginRedirectUrl() {
 
 function initNavbarAuth() {
   updateNavbarAuth();
+  initMobileNav();
+}
+
+function initMobileNav() {
+  const toggleBtn = document.getElementById('uniMobileToggle');
+  const mobileNav = document.getElementById('uniMobileNav');
+  if (!toggleBtn || !mobileNav) return;
+
+  toggleBtn.onclick = function (e) {
+    e.preventDefault();
+    e.stopPropagation();
+    const isOpen = mobileNav.classList.toggle('open');
+    toggleBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+    const icon = toggleBtn.querySelector('i');
+    if (icon) {
+      icon.className = isOpen ? 'bi bi-x-lg' : 'bi bi-list';
+    }
+  };
+
+  // Close when clicking anywhere outside
+  document.addEventListener('click', function (e) {
+    if (mobileNav.classList.contains('open') && !mobileNav.contains(e.target) && !toggleBtn.contains(e.target)) {
+      mobileNav.classList.remove('open');
+      toggleBtn.setAttribute('aria-expanded', 'false');
+      const icon = toggleBtn.querySelector('i');
+      if (icon) icon.className = 'bi bi-list';
+    }
+  });
+
+  // Close when pressing Escape
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && mobileNav.classList.contains('open')) {
+      mobileNav.classList.remove('open');
+      toggleBtn.setAttribute('aria-expanded', 'false');
+      const icon = toggleBtn.querySelector('i');
+      if (icon) icon.className = 'bi bi-list';
+    }
+  });
+
+  // Close when clicking a nav link
+  mobileNav.querySelectorAll('.uni-mobile-nav-link').forEach(link => {
+    link.addEventListener('click', () => {
+      mobileNav.classList.remove('open');
+      toggleBtn.setAttribute('aria-expanded', 'false');
+      const icon = toggleBtn.querySelector('i');
+      if (icon) icon.className = 'bi bi-list';
+    });
+  });
 }
 
 function updateNavbarAuth() {
-  const container = document.getElementById('navAuthContainer');
-  if (!container) return;
-
   const user = AppState.currentUser;
   const inPages = isInsidePagesDir();
 
@@ -116,92 +161,124 @@ function updateNavbarAuth() {
   const contactUrl = inPages ? 'contact.html' : 'pages/contact.html';
   const homeUrl = inPages ? '../index.html' : 'index.html';
 
-  if (!user || (!user.name && !user.email)) {
-    // ------------------------------------------------------------------------
-    // Logged OUT: Display "SIGN IN" Button linking to login.html with return URL
-    // ------------------------------------------------------------------------
-    container.innerHTML = `
-      <a href="${loginUrl}" class="btn-sign-in" id="navSignInBtn">
-        SIGN IN
-      </a>
-    `;
-  } else {
-    // ------------------------------------------------------------------------
-    // Logged IN: Display User's Name with Dropdown
-    // ------------------------------------------------------------------------
-    const rawName = user.name || (user.email ? user.email.split('@')[0] : 'User');
-    const firstName = rawName.trim().split(' ')[0].toUpperCase();
-    const isGuest = !!user.isGuest;
+  // 1. Desktop Navigation Auth
+  const desktopContainer = document.getElementById('navAuthContainer');
+  if (desktopContainer) {
+    if (!user || (!user.name && !user.email)) {
+      desktopContainer.innerHTML = `
+        <a href="${loginUrl}" class="btn-sign-in" id="navSignInBtn">
+          SIGN IN
+        </a>
+      `;
+    } else {
+      const rawName = user.name || (user.email ? user.email.split('@')[0] : 'User');
+      const firstName = rawName.trim().split(' ')[0].toUpperCase();
+      const isGuest = !!user.isGuest;
 
-    container.innerHTML = `
-      <div class="user-dropdown-wrapper position-relative d-inline-block">
-        <button class="btn-user-badge d-flex align-items-center gap-2 btn-user" type="button" id="userMenuDropdown" aria-expanded="false">
-          <i class="bi bi-person-circle"></i>
-          <span>${firstName}</span>
-          <i class="bi bi-caret-down-fill" style="font-size: 0.65rem; transition: transform 0.2s;" id="userMenuChevron"></i>
-        </button>
-        <div class="user-custom-dropdown" id="userDropdownMenu" style="display: none;">
-          <div class="px-3 py-2 bg-light border-bottom">
-            <div class="fw-bold text-dark text-truncate">${user.name || 'Student'}</div>
-            <div class="text-muted small text-truncate" style="font-size: 11px;">${user.email || (isGuest ? 'Guest Session' : 'Student Account')}</div>
-          </div>
-          <div class="py-1">
-            <a class="dropdown-item py-2 px-3 d-flex align-items-center gap-2 text-dark" href="${profileUrl}">
-              <i class="bi bi-person-gear text-primary"></i> Edit Profile
-            </a>
-            <a class="dropdown-item py-2 px-3 d-flex align-items-center gap-2 text-dark" href="${roomsUrl}">
-              <i class="bi bi-grid-fill text-danger"></i> Manage Rooms
-            </a>
-            <a class="dropdown-item py-2 px-3 d-flex align-items-center gap-2 text-dark" href="${homeUrl}">
-              <i class="bi bi-house-door-fill text-secondary"></i> Home
-            </a>
-          </div>
-          <div class="border-top py-1">
-            <button class="dropdown-item py-2 px-3 d-flex align-items-center gap-2 text-danger fw-bold w-100 text-start bg-transparent border-0" id="navSignOutBtn" type="button">
-              <i class="bi bi-box-arrow-right"></i> Sign Out
-            </button>
+      desktopContainer.innerHTML = `
+        <div class="user-dropdown-wrapper position-relative d-inline-block">
+          <button class="btn-user-badge d-flex align-items-center gap-2 btn-user" type="button" id="userMenuDropdown" aria-expanded="false">
+            <i class="bi bi-person-circle"></i>
+            <span>${firstName}</span>
+            <i class="bi bi-caret-down-fill" style="font-size: 0.65rem; transition: transform 0.2s;" id="userMenuChevron"></i>
+          </button>
+          <div class="user-custom-dropdown" id="userDropdownMenu" style="display: none;">
+            <div class="px-3 py-2 bg-light border-bottom">
+              <div class="fw-bold text-dark text-truncate">${user.name || 'Student'}</div>
+              <div class="text-muted small text-truncate" style="font-size: 11px;">${user.email || (isGuest ? 'Guest Session' : 'Student Account')}</div>
+            </div>
+            <div class="py-1">
+              <a class="dropdown-item py-2 px-3 d-flex align-items-center gap-2 text-dark" href="${profileUrl}">
+                <i class="bi bi-person-gear text-primary"></i> Edit Profile
+              </a>
+              <a class="dropdown-item py-2 px-3 d-flex align-items-center gap-2 text-dark" href="${roomsUrl}">
+                <i class="bi bi-grid-fill text-danger"></i> Manage Rooms
+              </a>
+              <a class="dropdown-item py-2 px-3 d-flex align-items-center gap-2 text-dark" href="${homeUrl}">
+                <i class="bi bi-house-door-fill text-secondary"></i> Home
+              </a>
+            </div>
+            <div class="border-top py-1">
+              <button class="dropdown-item py-2 px-3 d-flex align-items-center gap-2 text-danger fw-bold w-100 text-start bg-transparent border-0" id="navSignOutBtn" type="button">
+                <i class="bi bi-box-arrow-right"></i> Sign Out
+              </button>
+            </div>
           </div>
         </div>
-      </div>
-    `;
+      `;
 
-    // Pure DOM toggle handler - 100% reliable across all browsers & pages
-    const userBtn = document.getElementById('userMenuDropdown');
-    const userMenu = document.getElementById('userDropdownMenu');
-    const userChevron = document.getElementById('userMenuChevron');
+      const userBtn = document.getElementById('userMenuDropdown');
+      const userMenu = document.getElementById('userDropdownMenu');
+      const userChevron = document.getElementById('userMenuChevron');
 
-    if (userBtn && userMenu) {
-      userBtn.onclick = function (e) {
-        e.preventDefault();
-        e.stopPropagation();
-        const isHidden = (userMenu.style.display === 'none' || !userMenu.style.display);
-        userMenu.style.display = isHidden ? 'block' : 'none';
-        userBtn.setAttribute('aria-expanded', isHidden ? 'true' : 'false');
-        if (userChevron) {
-          userChevron.style.transform = isHidden ? 'rotate(180deg)' : 'rotate(0deg)';
-        }
-      };
-
-      // Close dropdown when clicking anywhere else
-      document.addEventListener('click', function (e) {
-        if (userMenu.style.display === 'block') {
-          if (!userMenu.contains(e.target) && e.target !== userBtn && !userBtn.contains(e.target)) {
-            userMenu.style.display = 'none';
-            userBtn.setAttribute('aria-expanded', 'false');
-            if (userChevron) userChevron.style.transform = 'rotate(0deg)';
+      if (userBtn && userMenu) {
+        userBtn.onclick = function (e) {
+          e.preventDefault();
+          e.stopPropagation();
+          const isHidden = (userMenu.style.display === 'none' || !userMenu.style.display);
+          userMenu.style.display = isHidden ? 'block' : 'none';
+          userBtn.setAttribute('aria-expanded', isHidden ? 'true' : 'false');
+          if (userChevron) {
+            userChevron.style.transform = isHidden ? 'rotate(180deg)' : 'rotate(0deg)';
           }
-        }
-      });
-    }
+        };
 
-    // Sign out button handler
-    const signOutBtn = document.getElementById('navSignOutBtn');
-    if (signOutBtn) {
-      signOutBtn.onclick = function (e) {
-        e.preventDefault();
-        e.stopPropagation();
-        handleUserSignOut();
-      };
+        document.addEventListener('click', function (e) {
+          if (userMenu.style.display === 'block') {
+            if (!userMenu.contains(e.target) && e.target !== userBtn && !userBtn.contains(e.target)) {
+              userMenu.style.display = 'none';
+              userBtn.setAttribute('aria-expanded', 'false');
+              if (userChevron) userChevron.style.transform = 'rotate(0deg)';
+            }
+          }
+        });
+      }
+
+      const signOutBtn = document.getElementById('navSignOutBtn');
+      if (signOutBtn) {
+        signOutBtn.onclick = function (e) {
+          e.preventDefault();
+          e.stopPropagation();
+          handleUserSignOut();
+        };
+      }
+    }
+  }
+
+  // 2. Mobile Drawer Navigation Auth
+  const mobileContainer = document.getElementById('navAuthContainerMobile');
+  if (mobileContainer) {
+    if (!user || (!user.name && !user.email)) {
+      mobileContainer.innerHTML = `
+        <a href="${loginUrl}" class="btn-sign-in w-100 text-center py-2" id="navSignInBtnMobile" style="min-height: 44px; display: flex; align-items: center; justify-content: center; font-size: 14px;">
+          SIGN IN
+        </a>
+      `;
+    } else {
+      const rawName = user.name || (user.email ? user.email.split('@')[0] : 'User');
+      const isGuest = !!user.isGuest;
+
+      mobileContainer.innerHTML = `
+        <div class="mobile-user-box p-2 rounded-3 text-white mb-2" style="background: rgba(255,255,255,0.12);">
+          <div class="fw-bold small d-flex align-items-center gap-2">
+            <i class="bi bi-person-circle text-warning"></i>
+            <span class="text-truncate">${rawName}</span>
+          </div>
+          <div class="text-white-50 small text-truncate" style="font-size: 11px;">${user.email || (isGuest ? 'Guest Session' : 'Student Account')}</div>
+        </div>
+        <button class="btn btn-sm btn-outline-light w-100 fw-bold py-2 d-flex align-items-center justify-content-center gap-2" id="navSignOutBtnMobile" type="button" style="min-height: 44px;">
+          <i class="bi bi-box-arrow-right"></i> Sign Out
+        </button>
+      `;
+
+      const signOutBtnMobile = document.getElementById('navSignOutBtnMobile');
+      if (signOutBtnMobile) {
+        signOutBtnMobile.onclick = function (e) {
+          e.preventDefault();
+          e.stopPropagation();
+          handleUserSignOut();
+        };
+      }
     }
   }
 }

@@ -2,7 +2,7 @@
 <html lang="en" data-bs-theme="light">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Live Synchronized Watch Room</title>
   <link rel="icon" type="image/png" href="../assets/images/Web site mainLogo.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -44,8 +44,27 @@
       <div class="nav-auth-container" id="navAuthContainer">
         <a href="login.html" class="btn-sign-in">SIGN IN</a>
       </div>
+      <!-- Mobile Hamburger Toggle Button -->
+      <button type="button" class="uni-hamburger-btn" id="uniMobileToggle" aria-label="Toggle navigation" aria-expanded="false">
+        <i class="bi bi-list"></i>
+      </button>
     </div>
   </header>
+
+  <!-- Mobile Slide-Down Navigation Menu -->
+  <div class="uni-mobile-nav" id="uniMobileNav">
+    <div class="uni-mobile-nav-inner">
+      <a href="../index.html" class="uni-mobile-nav-link"><i class="bi bi-house-door-fill me-2"></i>Home</a>
+      <a href="rooms.html" class="uni-mobile-nav-link"><i class="bi bi-grid-fill me-2"></i>Manage Rooms</a>
+      <a href="profile.html" class="uni-mobile-nav-link"><i class="bi bi-person-fill me-2"></i>Profile</a>
+      <a href="contact.html" class="uni-mobile-nav-link"><i class="bi bi-envelope-fill me-2"></i>Contact Us</a>
+      <div class="uni-mobile-auth-slot">
+        <div class="nav-auth-container" id="navAuthContainerMobile">
+          <a href="login.html" class="btn-sign-in">SIGN IN</a>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <!-- Room Main Workspace Area -->
   <main class="room-body d-flex flex-grow-1 overflow-hidden">
