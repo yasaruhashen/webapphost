@@ -117,21 +117,6 @@ const ApiClient = (function () {
       return data;
     },
 
-    async loginFacebook(payload) {
-      const data = await request('/auth/facebook', {
-        method: 'POST',
-        headers: getHeaders(false),
-        body: JSON.stringify(payload)
-      });
-      if (data.token) {
-        localStorage.setItem('unitogether_token', data.token);
-      }
-      if (data.user) {
-        localStorage.setItem('unitogether_user', JSON.stringify(data.user));
-      }
-      return data;
-    },
-
     async loginOAuth(provider, profileData) {
       const data = await request('/auth/oauth', {
         method: 'POST',

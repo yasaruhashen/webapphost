@@ -35,7 +35,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initProfilePage();
 });
 
-// Determine relative paths for root (index.html) vs /pages/
+// Determine relative paths for root (/) vs /pages/
 function isInsidePagesDir() {
   const p = window.location.pathname.replace(/\\/g, '/').toLowerCase();
   return p.includes('/pages/') || p.endsWith('/pages') || p.includes('/pages/index.html');
@@ -79,20 +79,20 @@ function getPostLoginRedirectUrl() {
     const redirectParam = params.get('redirect');
     if (redirectParam) {
       const decoded = decodeURIComponent(redirectParam);
-      if (!decoded.toLowerCase().includes('login.html')) {
+      if (!/\/login(?:[.?#]|$)/i.test(decoded) && !decoded.toLowerCase().includes('login.html')) {
         return decoded;
       }
     }
     if (document.referrer) {
       const ref = document.referrer;
-      if (!ref.toLowerCase().includes('login.html')) {
+      if (!/\/login(?:[.?#]|$)/i.test(ref) && !ref.toLowerCase().includes('login.html')) {
         return ref;
       }
     }
   } catch (err) {
     console.warn('Redirect parsing error:', err);
   }
-  return isInsidePagesDir() ? 'rooms.html' : 'pages/rooms.html';
+  return '/rooms';
 }
 
 function initNavbarAuth() {
@@ -149,17 +149,17 @@ function initMobileNav() {
 
 function updateNavbarAuth() {
   const user = AppState.currentUser;
-  const inPages = isInsidePagesDir();
 
   const currentUrl = window.location.href;
-  const isLoginPage = window.location.pathname.toLowerCase().includes('login.html');
+  const pathnameLower = window.location.pathname.toLowerCase();
+  const isLoginPage = /^\/login(?:\.html)?$/i.test(pathnameLower) || pathnameLower.includes('login.html');
   const redirectQuery = isLoginPage ? '' : '?redirect=' + encodeURIComponent(currentUrl);
 
-  const loginUrl = (inPages ? 'login.html' : 'pages/login.html') + redirectQuery;
-  const roomsUrl = inPages ? 'rooms.html' : 'pages/rooms.html';
-  const profileUrl = inPages ? 'profile.html' : 'pages/profile.html';
-  const contactUrl = inPages ? 'contact.html' : 'pages/contact.html';
-  const homeUrl = inPages ? '../index.html' : 'index.html';
+  const loginUrl = '/login' + redirectQuery;
+  const roomsUrl = '/rooms';
+  const profileUrl = '/profile';
+  const contactUrl = '/contact';
+  const homeUrl = '/';
 
   // 1. Desktop Navigation Auth
   const desktopContainer = document.getElementById('navAuthContainer');
@@ -289,11 +289,10 @@ function handleUserSignOut() {
   updateNavbarAuth();
   showToast('You have signed out successfully.', 'info');
 
-  const inPages = isInsidePagesDir();
   const path = window.location.pathname.replace(/\\/g, '/').toLowerCase();
-  if (path.includes('room.html') || path.includes('profile.html')) {
+  if (/^\/(?:pages\/)?(?:room|profile)(?:\.html)?$/i.test(path)) {
     setTimeout(() => {
-      window.location.href = inPages ? 'rooms.html' : 'pages/rooms.html';
+      window.location.href = '/rooms';
     }, 600);
   }
 }
@@ -462,7 +461,7 @@ function initAuthPage() {
           updateNavbarAuth();
 
           const returnUrl = getPostLoginRedirectUrl();
-          const isHome = returnUrl.toLowerCase().includes('index.html') || returnUrl.endsWith('/') || returnUrl.endsWith('frontend');
+          const isHome = returnUrl === '/' || returnUrl.toLowerCase().includes('index.html') || returnUrl.endsWith('/') || returnUrl.endsWith('frontend');
           const displayName = res.user.fullName || res.user.name || 'Student';
           showToast(`Welcome back, ${displayName}! Returning to ${isHome ? 'Home' : 'Workspace'}...`, 'success');
           setTimeout(() => {
@@ -532,7 +531,7 @@ function initAuthPage() {
           updateNavbarAuth();
 
           const returnUrl = getPostLoginRedirectUrl();
-          const isHome = returnUrl.toLowerCase().includes('index.html') || returnUrl.endsWith('/') || returnUrl.endsWith('frontend');
+          const isHome = returnUrl === '/' || returnUrl.toLowerCase().includes('index.html') || returnUrl.endsWith('/') || returnUrl.endsWith('frontend');
           showToast(`Account created successfully! Welcome to UniTogether, ${res.user.fullName || res.user.name}!`, 'success');
           setTimeout(() => {
             window.location.href = returnUrl;
@@ -552,14 +551,13 @@ function initAuthPage() {
     });
   }
 
-  // Real Social OAuth Login (Google & Facebook)
+  // Real Social OAuth Login (Google)
   window.executeOAuthLogin = async function(provider, name, email, avatar) {
     try {
-      showToast(`Signing in with ${provider === 'google' ? 'Google' : 'Facebook'}...`, 'info');
+      showToast('Signing in with Google...', 'info');
 
       // Close open modals
       const googleModal = document.getElementById('googleAuthModal');
-      const fbModal = document.getElementById('facebookAuthModal');
       if (googleModal) {
         if (typeof bootstrap !== 'undefined' && bootstrap.Modal) {
           const m = bootstrap.Modal.getInstance(googleModal);
@@ -567,14 +565,6 @@ function initAuthPage() {
         }
         googleModal.classList.remove('show');
         googleModal.style.display = 'none';
-      }
-      if (fbModal) {
-        if (typeof bootstrap !== 'undefined' && bootstrap.Modal) {
-          const m = bootstrap.Modal.getInstance(fbModal);
-          if (m) m.hide();
-        }
-        fbModal.classList.remove('show');
-        fbModal.style.display = 'none';
       }
       document.querySelectorAll('.modal-backdrop').forEach(b => b.remove());
       document.body.classList.remove('modal-open');
@@ -608,7 +598,7 @@ function initAuthPage() {
       updateNavbarAuth();
 
       const returnUrl = getPostLoginRedirectUrl();
-      showToast(`Welcome, ${authedUser.name}! Signed in via ${provider === 'google' ? 'Google' : 'Facebook'}.`, 'success');
+      showToast(`Welcome, ${authedUser.name}! Signed in via Google.`, 'success');
       setTimeout(() => {
         window.location.href = returnUrl;
       }, 600);
@@ -618,7 +608,7 @@ function initAuthPage() {
   };
 
   // --------------------------------------------------------------------------
-  // Real Google & Facebook API SSO Handlers (Google Cloud OAuth 2.0 Client)
+  // Real Google API SSO Handlers (Google Cloud OAuth 2.0 Client)
   // --------------------------------------------------------------------------
   let _gsiTokenClient = null;
   let _currentGoogleClientId = '';
@@ -698,73 +688,6 @@ function initAuthPage() {
     }
   };
 
-  window.handleFacebookSsoClick = async function() {
-    try {
-      let appId = localStorage.getItem('unitogether_fb_app_id') || window.UNITOGETHER_FB_APP_ID;
-      if (!appId && typeof ApiClient !== 'undefined' && ApiClient.getAuthConfig) {
-        try {
-          const cfg = await ApiClient.getAuthConfig();
-          if (cfg && cfg.facebookAppId) {
-            appId = cfg.facebookAppId;
-            window.UNITOGETHER_FB_APP_ID = appId;
-          }
-        } catch (e) {
-          console.warn('[FB SSO] Could not fetch server config:', e);
-        }
-      }
-
-      if (appId && typeof FB !== 'undefined') {
-        try {
-          FB.init({
-            appId: appId,
-            cookie: true,
-            xfbml: true,
-            version: 'v19.0'
-          });
-        } catch (e) {
-          console.warn('FB.init error:', e);
-        }
-
-        FB.login(function(response) {
-          if (response.authResponse && response.authResponse.accessToken) {
-            showToast('Facebook authorized! Verifying profile...', 'info');
-            ApiClient.loginFacebook({ access_token: response.authResponse.accessToken })
-              .then(res => {
-                if (res && res.user) {
-                  AppState.currentUser = res.user;
-                  updateNavbarAuth();
-                  showToast(`Welcome, ${res.user.name || res.user.fullName}! Signed in via Facebook.`, 'success');
-                  const returnUrl = getPostLoginRedirectUrl();
-                  setTimeout(() => { window.location.href = returnUrl; }, 600);
-                }
-              })
-              .catch(err => {
-                showToast('Facebook login failed: ' + (err.message || 'Verification failed'), 'danger');
-              });
-          } else {
-            showToast('Facebook login canceled.', 'warning');
-          }
-        }, { scope: 'public_profile,email' });
-        return;
-      }
-
-      const modalEl = document.getElementById('facebookAuthModal');
-      if (modalEl && typeof bootstrap !== 'undefined') {
-        bootstrap.Modal.getOrCreateInstance(modalEl).show();
-      } else {
-        showToast('Facebook App ID is not configured on the server.', 'warning');
-      }
-    } catch (err) {
-      console.error('[FB SSO] Error:', err);
-      const modalEl = document.getElementById('facebookAuthModal');
-      if (modalEl && typeof bootstrap !== 'undefined') {
-        bootstrap.Modal.getOrCreateInstance(modalEl).show();
-      } else {
-        showToast('Facebook login error: ' + (err.message || 'Unknown error'), 'danger');
-      }
-    }
-  };
-
   window.executeCustomOAuthLogin = function(provider) {
     if (provider === 'google') {
       const name = document.getElementById('customGoogleName')?.value.trim() || 'Google User';
@@ -774,14 +697,6 @@ function initAuthPage() {
         return;
       }
       window.executeOAuthLogin('google', name, email, 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=80&q=80');
-    } else {
-      const name = document.getElementById('customFbName')?.value.trim() || 'Facebook User';
-      const email = document.getElementById('customFbEmail')?.value.trim();
-      if (!email) {
-        showToast('Please enter your Facebook email address.', 'warning');
-        return;
-      }
-      window.executeOAuthLogin('facebook', name, email, 'https://images.unsplash.com/photo-1570295999919-56ceb5ecca61?auto=format&fit=crop&w=80&q=80');
     }
   };
 
@@ -863,7 +778,7 @@ function initAuthPage() {
 
       showToast(`Entering room as ${nickname}...`, 'success');
       setTimeout(() => {
-        window.location.href = isInsidePagesDir() ? `room.html?room=${joinCode}` : `pages/room.html?room=${joinCode}`;
+        window.location.href = `/room?room=${joinCode}`;
       }, 700);
     });
   }
@@ -902,7 +817,7 @@ function initAuthPage() {
 
       showToast(`Instant room ${newCode} generated! Launching...`, 'success');
       setTimeout(() => {
-        window.location.href = `pages/room.html?room=${newCode}`;
+        window.location.href = `/room?room=${newCode}`;
       }, 700);
     });
   }
@@ -953,7 +868,7 @@ function initHubPage() {
       }
       showToast(`Connecting to room ${query}...`, 'success');
       setTimeout(() => {
-        window.location.href = `room.html?room=${query}`;
+        window.location.href = `/room?room=${query}`;
       }, 600);
     });
   }
@@ -1009,7 +924,7 @@ function initHubPage() {
 
       showToast(`Created room "${title}"! Entering now...`, 'success');
       setTimeout(() => {
-        window.location.href = `room.html?room=${newCode}`;
+        window.location.href = `/room?room=${newCode}`;
       }, 800);
     });
   }
@@ -1571,7 +1486,7 @@ function initRoomPage() {
       if (confirm('Are you sure you want to end this watch party session for all participants?')) {
         showToast('Session ended. Returning to hub...', 'warning');
         setTimeout(() => {
-          window.location.href = 'rooms.html';
+          window.location.href = '/rooms';
         }, 800);
       }
     });

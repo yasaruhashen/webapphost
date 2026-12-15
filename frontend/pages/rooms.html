@@ -5,7 +5,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Manage Rooms UniTogether</title>
-  <link rel="icon" type="image/png" href="../assets/images/Web site mainLogo.png">
+  <link rel="icon" type="image/png" href="/assets/images/Web site mainLogo.png">
 
   <!-- Google Fonts: Inter & Plus Jakarta Sans -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -19,12 +19,12 @@
   <!-- Bootstrap Icons -->
   <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
   <!-- Custom Design System Stylesheet -->
-  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="/css/style.css">
 
   <!-- Core App Scripts (Loaded first so ApiClient and Socket are always ready) -->
   <script src="/socket.io/socket.io.js"></script>
-  <script src="../js/api.js?v=2.6"></script>
-  <script src="../js/app.js?v=3.3"></script>
+  <script src="/js/api.js?v=2.6"></script>
+  <script src="/js/app.js?v=3.3"></script>
 
   <style>
     *,
@@ -708,20 +708,20 @@
        1. TOP NAVBAR
        ======================================================== -->
   <header class="uni-navbar d-flex align-items-center justify-content-between">
-    <a href="../index.html" class="brand-title d-flex align-items-center">
+    <a href="/" class="brand-title d-flex align-items-center">
       <span class="uni-part">Uni</span><span class="together-part">Together</span>
     </a>
 
     <nav class="nav-center-links d-none d-md-flex align-items-center gap-4">
-      <a href="../index.html">Home</a>
-      <a href="rooms.html" class="active">Manage Rooms</a>
-      <a href="profile.html">Profile</a>
-      <a href="contact.html">Contact Us</a>
+      <a href="/">Home</a>
+      <a href="/rooms" class="active">Manage Rooms</a>
+      <a href="/profile">Profile</a>
+      <a href="/contact">Contact Us</a>
     </nav>
 
     <!-- Dynamic Auth Container -->
     <div class="nav-auth-container" id="navAuthContainer">
-      <a href="login.html" class="btn-sign-in">SIGN IN</a>
+      <a href="/login" class="btn-sign-in">SIGN IN</a>
     </div>
 
     <!-- Mobile Hamburger Toggle Button -->
@@ -733,13 +733,13 @@
   <!-- Mobile Slide-Down Navigation Menu -->
   <div class="uni-mobile-nav" id="uniMobileNav">
     <div class="uni-mobile-nav-inner">
-      <a href="../index.html" class="uni-mobile-nav-link"><i class="bi bi-house-door-fill me-2"></i>Home</a>
-      <a href="rooms.html" class="uni-mobile-nav-link active"><i class="bi bi-grid-fill me-2"></i>Manage Rooms</a>
-      <a href="profile.html" class="uni-mobile-nav-link"><i class="bi bi-person-fill me-2"></i>Profile</a>
-      <a href="contact.html" class="uni-mobile-nav-link"><i class="bi bi-envelope-fill me-2"></i>Contact Us</a>
+      <a href="/" class="uni-mobile-nav-link"><i class="bi bi-house-door-fill me-2"></i>Home</a>
+      <a href="/rooms" class="uni-mobile-nav-link active"><i class="bi bi-grid-fill me-2"></i>Manage Rooms</a>
+      <a href="/profile" class="uni-mobile-nav-link"><i class="bi bi-person-fill me-2"></i>Profile</a>
+      <a href="/contact" class="uni-mobile-nav-link"><i class="bi bi-envelope-fill me-2"></i>Contact Us</a>
       <div class="uni-mobile-auth-slot">
         <div class="nav-auth-container" id="navAuthContainerMobile">
-          <a href="login.html" class="btn-sign-in">SIGN IN</a>
+          <a href="/login" class="btn-sign-in">SIGN IN</a>
         </div>
       </div>
     </div>
@@ -945,7 +945,7 @@
         <div class="col-12 col-md-4">
           <div class="footer-brand-title">
             <div class="footer-logo-badge">
-              <img src="../assets/images/Web site mainLogo.png" alt="UniTogether Logo">
+              <img src="/assets/images/Web site mainLogo.png" alt="UniTogether Logo">
             </div>
             <span class="uni-part">Uni</span><span class="together-part">Together</span>
           </div>
@@ -959,8 +959,8 @@
         <div class="col-6 col-md-2">
           <div class="footer-col-heading">PRODUCT</div>
           <ul class="footer-links-list">
-            <li><a href="room.html">Create Room</a></li>
-            <li><a href="rooms.html">UniTogether Builder</a></li>
+            <li><a href="/room">Create Room</a></li>
+            <li><a href="/rooms">UniTogether Builder</a></li>
           </ul>
         </div>
 
@@ -1012,7 +1012,7 @@
 
       const currentUser = getCurrentUser();
       if (!currentUser) {
-        window.location.href = 'login.html?redirect=' + encodeURIComponent(window.location.href);
+        window.location.href = '/login?redirect=' + encodeURIComponent(window.location.href);
         return;
       }
 
@@ -1126,7 +1126,7 @@
                 </p>
 
                 <div class="room-card-actions">
-                  <a href="room.html?room=${encodeURIComponent(r.code)}" class="${isLive ? 'btn-join-red' : 'btn-start-yellow'}">${isLive ? 'Join Room' : 'Start Room'}</a>
+                  <a href="/room?room=${encodeURIComponent(r.code)}" class="${isLive ? 'btn-join-red' : 'btn-start-yellow'}">${isLive ? 'Join Room' : 'Start Room'}</a>
                   <button type="button" class="btn-icon-action" title="Copy Room Invite Link" onclick="copyRoomLink('${r.code}')">
                     <i class="bi bi-share"></i>
                   </button>
@@ -1162,7 +1162,7 @@
                   Each university account has its own unique, personal study rooms. Please sign in to view your rooms or launch a new study session.
                 </p>
                 <div class="d-flex align-items-center justify-content-center gap-2 mt-3">
-                  <a href="login.html" class="btn btn-danger rounded-pill px-4 fw-bold shadow-sm">
+                  <a href="/login" class="btn btn-danger rounded-pill px-4 fw-bold shadow-sm">
                     <i class="bi bi-box-arrow-in-right me-1"></i> Sign In
                   </a>
                   <button class="btn btn-outline-dark rounded-pill px-4 fw-bold" data-bs-toggle="modal" data-bs-target="#newRoomModal">
@@ -1248,7 +1248,7 @@
             return;
           }
           closeModal('joinByCodeModal');
-          window.location.href = `room.html?room=${encodeURIComponent(code)}`;
+          window.location.href = `/room?room=${encodeURIComponent(code)}`;
         });
       }
 
@@ -1344,7 +1344,7 @@
             await loadRooms();
             alert(`Room launched successfully! Unique Room Code: #${createdCode || 'UNI-NEW'}`);
             if (createdCode) {
-              window.location.href = `room.html?room=${encodeURIComponent(createdCode)}`;
+              window.location.href = `/room?room=${encodeURIComponent(createdCode)}`;
             }
           } catch (err) {
             alert('Failed to create room: ' + err.message);
@@ -1414,7 +1414,7 @@
 
     // Global Action Helpers for Room Cards
     function copyRoomLink(roomCode) {
-      const inviteUrl = new URL('room.html', window.location.href);
+      const inviteUrl = new URL('/room', window.location.origin);
       inviteUrl.searchParams.set('room', roomCode);
       const inviteLink = inviteUrl.href;
       if (navigator.clipboard) {

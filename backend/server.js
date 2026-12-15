@@ -35,21 +35,32 @@ app.use(express.urlencoded({ extended: true, limit: '60mb' }));
 
 // Static file mounts
 const frontendDir = path.join(__dirname, '..', 'frontend');
+
+// Redirect legacy .html and /pages/* URLs to clean extensionless routes (preserving query params)
+const redirectWithQuery = (target) => (req, res) => {
+  const qsIndex = req.originalUrl.indexOf('?');
+  const qs = qsIndex !== -1 ? req.originalUrl.slice(qsIndex) : '';
+  return res.redirect(302, target + qs);
+};
+
+app.get(['/index.html', '/pages', '/pages/', '/pages/index.html'], redirectWithQuery('/'));
+app.get(['/rooms.html', '/pages/rooms.html'], redirectWithQuery('/rooms'));
+app.get(['/room.html', '/pages/room.html'], redirectWithQuery('/room'));
+app.get(['/profile.html', '/pages/profile.html'], redirectWithQuery('/profile'));
+app.get(['/contact.html', '/pages/contact.html'], redirectWithQuery('/contact'));
+app.get(['/login.html', '/pages/login.html'], redirectWithQuery('/login'));
+
+// Clean extensionless page routes
+app.get('/', (req, res) => res.sendFile(path.join(frontendDir, 'index.html')));
+app.get('/rooms', (req, res) => res.sendFile(path.join(frontendDir, 'pages/rooms.html')));
+app.get('/room', (req, res) => res.sendFile(path.join(frontendDir, 'pages/room.html')));
+app.get('/profile', (req, res) => res.sendFile(path.join(frontendDir, 'pages/profile.html')));
+app.get('/contact', (req, res) => res.sendFile(path.join(frontendDir, 'pages/contact.html')));
+app.get('/login', (req, res) => res.sendFile(path.join(frontendDir, 'pages/login.html')));
+
 app.use(express.static(frontendDir));
 app.use('/assets', express.static(path.join(frontendDir, 'assets')));
 app.use('/uploads', express.static(uploadsDir));
-
-// Clean route aliases to eliminate template path mismatches
-app.get('/rooms', (req, res) => res.sendFile(path.join(frontendDir, 'pages/rooms.html')));
-app.get('/rooms.html', (req, res) => res.sendFile(path.join(frontendDir, 'pages/rooms.html')));
-app.get('/room', (req, res) => res.sendFile(path.join(frontendDir, 'pages/room.html')));
-app.get('/room.html', (req, res) => res.sendFile(path.join(frontendDir, 'pages/room.html')));
-app.get('/profile', (req, res) => res.sendFile(path.join(frontendDir, 'pages/profile.html')));
-app.get('/profile.html', (req, res) => res.sendFile(path.join(frontendDir, 'pages/profile.html')));
-app.get('/contact', (req, res) => res.sendFile(path.join(frontendDir, 'pages/contact.html')));
-app.get('/contact.html', (req, res) => res.sendFile(path.join(frontendDir, 'pages/contact.html')));
-app.get('/login', (req, res) => res.sendFile(path.join(frontendDir, 'pages/login.html')));
-app.get('/login.html', (req, res) => res.sendFile(path.join(frontendDir, 'pages/login.html')));
 
 // Health check endpoint
 app.get('/api/health', (req, res) => {
@@ -507,12 +518,11 @@ app.get('/api/auth/config', (req, res) => {
   const { clientId } = getGoogleCredentials();
   res.json({
     success: true,
-    googleClientId: clientId || '1046397793542-76dogkonem1a8r1fid5ob9t0gcreffto.apps.googleusercontent.com',
-    facebookAppId: process.env.FACEBOOK_APP_ID || ''
+    googleClientId: clientId || '1046397793542-76dogkonem1a8r1fid5ob9t0gcreffto.apps.googleusercontent.com'
   });
 });
 
-// POST /api/auth/oauth - Social login (Google / Facebook modal)
+// POST /api/auth/oauth - Social login (Google)
 app.post('/api/auth/oauth', (req, res) => {
   try {
     const { provider, name, email, avatar } = req.body;
@@ -528,7 +538,7 @@ app.post('/api/auth/oauth', (req, res) => {
     if (!user) {
       const userUuid = 'usr-' + crypto.randomUUID();
       const dummyHash = bcrypt.hashSync(`oauth_${provider || 'social'}_${Date.now()}`, 10);
-      const faculty = (provider === 'google') ? 'Google Verified Student' : 'Facebook Student Network';
+      const faculty = 'Google Verified Student';
 
       db.prepare(`
         INSERT INTO users (uuid, email, password_hash, full_name, faculty, role, avatar_url)
@@ -548,13 +558,13 @@ app.post('/api/auth/oauth', (req, res) => {
       role: user.role,
       avatar: user.avatar_url,
       avatarUrl: user.avatar_url,
-      provider: provider || 'social',
+      provider: provider || 'google',
       isGuest: false
     };
 
     return res.json({
       success: true,
-      message: `Signed in with ${provider === 'google' ? 'Google' : 'Facebook'} successfully!`,
+      message: 'Signed in with Google successfully!',
       user: loggedUser,
       token: 'tok-' + user.uuid
     });
@@ -742,58 +752,6 @@ app.get('/api/auth/google/login', (req, res) => {
   }).toString();
 
   res.redirect(googleAuthUrl);
-});
-
-// POST /api/auth/facebook - Authenticate using Facebook access token
-app.post('/api/auth/facebook', async (req, res) => {
-  try {
-    const { access_token } = req.body;
-    if (!access_token) {
-      return res.status(400).json({ success: false, message: 'Facebook access token is required.' });
-    }
-
-    const fbRes = await fetch(`https://graph.facebook.com/me?fields=id,name,email,picture.width(200).height(200)&access_token=${encodeURIComponent(access_token)}`);
-    if (!fbRes.ok) {
-      const errData = await fbRes.json().catch(() => ({}));
-      return res.status(401).json({ success: false, message: errData.error?.message || 'Invalid Facebook token.' });
-    }
-
-    const fbData = await fbRes.json();
-    const fbName = fbData.name || 'Facebook Student';
-    const fbEmail = (fbData.email || `${fbData.id}@facebook.user`).toLowerCase().trim();
-    const fbAvatar = fbData.picture?.data?.url || `https://api.dicebear.com/7.x/bottts/svg?seed=${encodeURIComponent(fbEmail)}`;
-
-    let user = db.prepare('SELECT * FROM users WHERE email = ?').get(fbEmail);
-    if (!user) {
-      const userUuid = 'usr-' + crypto.randomUUID();
-      const dummyHash = bcrypt.hashSync(`fb_oauth_${Date.now()}`, 10);
-      db.prepare(`
-        INSERT INTO users (uuid, email, password_hash, full_name, faculty, role, avatar_url)
-        VALUES (?, ?, ?, ?, 'Facebook Student Network', 'student', ?)
-      `).run(userUuid, fbEmail, dummyHash, fbName, fbAvatar);
-      user = db.prepare('SELECT * FROM users WHERE email = ?').get(fbEmail);
-    }
-
-    return res.json({
-      success: true,
-      token: 'tok-' + crypto.randomUUID(),
-      user: {
-        id: user.id,
-        uuid: user.uuid,
-        email: user.email,
-        fullName: user.full_name,
-        name: user.full_name,
-        faculty: user.faculty,
-        role: user.role,
-        avatarUrl: user.avatar_url || fbAvatar,
-        avatar: user.avatar_url || fbAvatar,
-        isGuest: false
-      }
-    });
-  } catch (err) {
-    console.error('Facebook OAuth error:', err);
-    return res.status(500).json({ success: false, message: 'Facebook authentication error.' });
-  }
 });
 
 // ============================================================================

@@ -150,8 +150,7 @@ function getGoogleCredentials() {
 router.get('/config', (req, res) => {
   const { clientId } = getGoogleCredentials();
   res.json({
-    googleClientId: clientId || process.env.GOOGLE_CLIENT_ID || '1046397793542-76dogkonem1a8r1fid5ob9t0gcreffto.apps.googleusercontent.com',
-    facebookAppId: process.env.FACEBOOK_APP_ID || ''
+    googleClientId: clientId || process.env.GOOGLE_CLIENT_ID || '1046397793542-76dogkonem1a8r1fid5ob9t0gcreffto.apps.googleusercontent.com'
   });
 });
 
@@ -160,9 +159,8 @@ router.get('/config', (req, res) => {
 // ----------------------------------------------------------------------------
 router.post('/config', (req, res) => {
   try {
-    const { googleClientId, facebookAppId } = req.body;
+    const { googleClientId } = req.body;
     if (googleClientId !== undefined) process.env.GOOGLE_CLIENT_ID = googleClientId.trim();
-    if (facebookAppId !== undefined) process.env.FACEBOOK_APP_ID = facebookAppId.trim();
 
     const envPath = path.join(__dirname, '..', '.env');
     let envContent = '';
@@ -180,14 +178,12 @@ router.post('/config', (req, res) => {
     };
 
     if (googleClientId !== undefined) updateEnvVar('GOOGLE_CLIENT_ID', googleClientId.trim());
-    if (facebookAppId !== undefined) updateEnvVar('FACEBOOK_APP_ID', facebookAppId.trim());
 
     fs.writeFileSync(envPath, envContent.trim() + '\n', 'utf8');
 
     res.json({
       message: 'OAuth configuration updated successfully.',
-      googleClientId: process.env.GOOGLE_CLIENT_ID || '',
-      facebookAppId: process.env.FACEBOOK_APP_ID || ''
+      googleClientId: process.env.GOOGLE_CLIENT_ID || ''
     });
   } catch (err) {
     console.error('[Auth Config] Error saving config:', err);
@@ -281,63 +277,7 @@ router.post('/google', async (req, res) => {
 });
 
 // ----------------------------------------------------------------------------
-// POST /api/auth/facebook - Authenticate using Real Facebook Access Token
-// ----------------------------------------------------------------------------
-router.post('/facebook', async (req, res) => {
-  try {
-    const { access_token } = req.body;
-    if (!access_token) {
-      return res.status(400).json({ error: 'Facebook access token is required.' });
-    }
-
-    const fbRes = await fetch(`https://graph.facebook.com/me?fields=id,name,email,picture.width(200).height(200)&access_token=${encodeURIComponent(access_token)}`);
-    if (!fbRes.ok) {
-      const errData = await fbRes.json().catch(() => ({}));
-      return res.status(401).json({ error: errData.error?.message || 'Invalid Facebook token.' });
-    }
-
-    const fbData = await fbRes.json();
-    const fbName = fbData.name || 'Facebook Student';
-    const fbEmail = (fbData.email || `${fbData.id}@facebook.user`).toLowerCase();
-    const fbAvatar = fbData.picture?.data?.url || `https://api.dicebear.com/7.x/bottts/svg?seed=${encodeURIComponent(fbEmail)}`;
-
-    let userRow = await db.get('SELECT * FROM users WHERE email = ?', [fbEmail]);
-    if (!userRow) {
-      const salt = bcrypt.genSaltSync(10);
-      const dummyHash = bcrypt.hashSync(`fb_oauth_${Date.now()}`, salt);
-      const insertRes = await db.run(
-        `INSERT INTO users (name, email, password_hash, faculty, role, avatar)
-         VALUES (?, ?, ?, 'Facebook Student Network', 'host', ?)`,
-        [fbName, fbEmail, dummyHash, fbAvatar]
-      );
-      userRow = await db.get('SELECT * FROM users WHERE id = ?', [insertRes.lastInsertRowid]);
-    }
-
-    const user = {
-      id: userRow.id,
-      name: userRow.name,
-      email: userRow.email,
-      faculty: userRow.faculty,
-      role: userRow.role,
-      avatar: userRow.avatar,
-      provider: 'facebook',
-      isGuest: false
-    };
-
-    const token = generateToken(user);
-    res.json({
-      message: `Successfully signed in via Facebook as ${user.name}!`,
-      user,
-      token
-    });
-  } catch (error) {
-    console.error('[Facebook OAuth] Server error:', error);
-    res.status(500).json({ error: 'Server error during Facebook authentication.' });
-  }
-});
-
-// ----------------------------------------------------------------------------
-// POST /api/auth/oauth - Social login fallback (Google / Facebook)
+// POST /api/auth/oauth - Social login fallback (Google)
 // ----------------------------------------------------------------------------
 router.post('/oauth', async (req, res) => {
   try {
@@ -348,13 +288,11 @@ router.post('/oauth', async (req, res) => {
     }
 
     const cleanEmail = email.trim().toLowerCase();
-    const cleanName = (name && name.trim()) ? name.trim() : (provider === 'google' ? 'Google Student' : 'Facebook Student');
+    const cleanName = (name && name.trim()) ? name.trim() : 'Google Student';
 
     let userAvatar = avatar;
     if (!userAvatar) {
-      userAvatar = (provider === 'google')
-        ? 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=80&q=80'
-        : 'https://images.unsplash.com/photo-1570295999919-56ceb5ecca61?auto=format&fit=crop&w=80&q=80';
+      userAvatar = 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=80&q=80';
     }
 
     let userRow = await db.get('SELECT * FROM users WHERE email = ?', [cleanEmail]);
@@ -362,7 +300,7 @@ router.post('/oauth', async (req, res) => {
     if (!userRow) {
       const salt = bcrypt.genSaltSync(10);
       const dummyHash = bcrypt.hashSync(`oauth_${provider}_${Date.now()}`, salt);
-      const faculty = (provider === 'google') ? 'Google Verified Student' : 'Facebook Student Network';
+      const faculty = 'Google Verified Student';
 
       const insertRes = await db.run(
         `INSERT INTO users (name, email, password_hash, faculty, role, avatar)
@@ -387,7 +325,7 @@ router.post('/oauth', async (req, res) => {
     const token = generateToken(user);
 
     res.json({
-      message: `Signed in with ${provider === 'google' ? 'Google' : 'Facebook'} successfully!`,
+      message: 'Signed in with Google successfully!',
       user,
       token
     });

@@ -121,7 +121,7 @@ graph TD
 | **Real-Time Engine**| Socket.io v4.8 | Bidirectional event pub/sub for room synchronization and live messaging |
 | **P2P Audio/Video** | WebRTC + PeerJS 1.0.2 | Mesh networking for camera feeds and live screen streaming |
 | **Database** | SQLite via `better-sqlite3` (WAL mode) | High-speed, zero-config local relational database; Turso libSQL compatible |
-| **Authentication** | JWT (`jsonwebtoken`) & `bcryptjs` | Stateless token authentication with Google/Facebook OAuth compatibility |
+| **Authentication** | JWT (`jsonwebtoken`) & `bcryptjs` | Stateless token authentication with Google OAuth compatibility |
 | **Deployment** | Render Web Service | Production-ready stateful cloud hosting |
 
 ---
@@ -244,7 +244,6 @@ cp .env.example backend/.env
 | `JWT_SECRET` | Recommended | Built-in fallback | Secret string used to sign and verify JWT authentication tokens |
 | `GOOGLE_CLIENT_ID` | Optional | - | Google OAuth 2.0 Web Client ID for Google Login / One-Tap |
 | `GOOGLE_CLIENT_SECRET`| Optional | - | Google OAuth 2.0 Secret for server-side token exchange |
-| `FACEBOOK_APP_ID` | Optional | - | Facebook App ID for social sign-in |
 | `TURSO_DATABASE_URL`| Optional | Local SQLite | Remote libSQL database URL (e.g., `libsql://your-db.turso.io`) |
 | `TURSO_AUTH_TOKEN` | Optional | - | Turso libSQL Authentication Token |
 

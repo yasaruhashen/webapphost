@@ -1793,7 +1793,7 @@ function initSocketConnection() {
 
   socket.on('banned-notice', ({ message }) => {
     alert(message || 'You have been removed from this room.');
-    window.location.href = '../index.html';
+    window.location.href = '/';
   });
 
   socket.on('error-notice', ({ message }) => {
@@ -1802,7 +1802,7 @@ function initSocketConnection() {
 
   socket.on('kicked-notice', ({ message }) => {
     alert(message || 'You have been removed from the room by the host.');
-    window.location.href = '../index.html';
+    window.location.href = '/';
   });
 
   socket.on('force-mute-audio', ({ message }) => {
